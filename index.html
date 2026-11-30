@@ -90,7 +90,7 @@
         flex:1 1 0; min-height:168px; background:#22392e;
         touch-action:manipulation; user-select:none; -webkit-user-select:none;
       }
-      .scene img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+      .scene .bg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
       .scene .tint{ position:absolute; inset:0; pointer-events:none; transition:background 2.4s ease, opacity 2.4s ease; }
       .scene .vig{ position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 90px rgba(10,16,10,.45); }
       .hotspot{
@@ -297,6 +297,25 @@
         .tabbar button{ min-height:2.05rem; }
       }
 
+      @media (max-width:480px){
+        /* EH-B3: on narrow screens the right-side hotspot labels (herb / stone /
+           fish) fan out to different sides of their rings — herb & stone tags sit
+           left of the ring, fish & wood tags above it — so the three labels never
+           overlap each other and stay inside the scene */
+        .scene{ height:140px; }
+        .hotspot .tag{ font-size:9.5px; padding:1px 5px 2px; }
+        .hotspot[data-node="herb"] .tag,
+        .hotspot[data-node="stone"] .tag{
+          position:absolute; right:calc(100% + 3px); top:50%; transform:translateY(-50%);
+        }
+        .hotspot[data-node="wood"] .tag,
+        .hotspot[data-node="fish"] .tag{
+          position:absolute; bottom:calc(100% + 3px); left:50%; top:auto;
+        }
+        .hotspot[data-node="wood"] .tag{ transform:translateX(-50%); }
+        .hotspot[data-node="fish"] .tag{ transform:translateX(-58%); }
+      }
+
       /* ---------- animation system ---------- */
       #fxlayer, #flylayer{ position:absolute; inset:0; pointer-events:none; }
       #fxlayer{ z-index:3; } #flylayer{ z-index:3; }
@@ -421,7 +440,21 @@
         .teach{ animation:none !important; box-shadow:0 0 0 3px rgba(255,214,110,.95); }
       }
     </style>
-  </head>
+  <meta name="description" content="玉降系列營地日常遊戲 — 採集、煮食、招待訪客，守住一夜營火。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:title" content="營火 Emberhaven｜玉降 JadeFall" />
+<meta property="og:description" content="玉降系列營地日常遊戲 — 採集、煮食、招待訪客，守住一夜營火。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://emberhaven.dawnstudio.app/" />
+<meta property="og:site_name" content="Dawn Studio" />
+<meta property="og:image" content="https://emberhaven.dawnstudio.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="營火 Emberhaven logo" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="營火 Emberhaven｜玉降 JadeFall" />
+<meta name="twitter:description" content="玉降系列營地日常遊戲 — 採集、煮食、招待訪客，守住一夜營火。免費即玩｜繁中・English・日本語・한국어" />
+<meta name="twitter:image" content="https://emberhaven.dawnstudio.app/og.png" />
+</head>
   <body>
     <div class="wrap">
       <!-- status strip -->
@@ -444,7 +477,141 @@
 
       <!-- camp scene -->
       <section class="scene" id="scene" aria-label="營地場景">
-        <img class="bg" src="assets/camp.webp" alt="林間空地的營地：中央營火、左邊帳篷、右下小溪、莓叢與菌環" />
+        <svg class="bg" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="林間空地的營地：中央營火、左邊帳篷、右下小溪、莓叢與菌環">
+          <defs>
+            <linearGradient id="bgMeadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c4634"/><stop offset=".45" stop-color="#2e5c33"/><stop offset="1" stop-color="#274d2a"/>
+            </linearGradient>
+            <linearGradient id="bgStream" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8fc3f0"/><stop offset=".55" stop-color="#4a86c9"/><stop offset="1" stop-color="#35619c"/>
+            </linearGradient>
+            <radialGradient id="bgClear" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#cfa75e"/><stop offset=".72" stop-color="#b08247"/><stop offset="1" stop-color="#9a6f3c" stop-opacity="0"/>
+            </radialGradient>
+            <g id="bgPine">
+              <rect x="-7" y="118" width="14" height="54" fill="#4a3421"/>
+              <polygon points="0,-92 -52,8 52,8" fill="#1d4a30"/>
+              <polygon points="0,-54 -58,50 58,50" fill="#27603c"/>
+              <polygon points="0,-10 -62,94 62,94" fill="#1d4a30"/>
+              <polygon points="0,-10 -30,58 0,58" fill="#33734a" opacity=".55"/>
+            </g>
+            <g id="bgTuft">
+              <path d="M0,0 Q-3,-16 -8,-20 M0,0 Q0,-20 2,-24 M0,0 Q4,-15 10,-19" stroke="#4f9e57" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            </g>
+            <g id="bgShroom">
+              <rect x="-3" y="0" width="6" height="10" fill="#e8dfae"/>
+              <path d="M-11,2 A11,8 0 0 1 11,2 Z" fill="#a9805a" stroke="#6e4f30" stroke-width="1.5"/>
+            </g>
+            <g id="bgStone">
+              <ellipse cx="0" cy="0" rx="17" ry="12" fill="#8f8f84" stroke="#54544a" stroke-width="2"/>
+              <ellipse cx="-5" cy="-4" rx="6" ry="4" fill="#b5b5a8"/>
+            </g>
+          </defs>
+          <rect width="960" height="600" fill="url(#bgMeadow)"/>
+          <!-- distant forest -->
+          <rect width="960" height="168" fill="#173a2b"/>
+          <use href="#bgPine" transform="translate(120,58) scale(1.05)"/>
+          <use href="#bgPine" transform="translate(300,38) scale(1.3)"/>
+          <use href="#bgPine" transform="translate(478,52) scale(.95)"/>
+          <use href="#bgPine" transform="translate(648,34) scale(1.25)"/>
+          <use href="#bgPine" transform="translate(812,56) scale(1.0)"/>
+          <use href="#bgPine" transform="translate(918,40) scale(1.2)"/>
+          <!-- meadow light -->
+          <ellipse cx="470" cy="392" rx="440" ry="212" fill="#3c6e35" opacity=".6"/>
+          <!-- stream, lower right (fish node sits on it) -->
+          <path d="M960,322 C884,392 902,466 824,518 C764,557 724,576 694,600 L960,600 Z" fill="url(#bgStream)"/>
+          <path d="M946,348 C884,404 896,462 830,508" stroke="#d6ecff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>
+          <path d="M900,540 C872,556 850,566 828,574" stroke="#d6ecff" stroke-width="4" fill="none" opacity=".4" stroke-linecap="round"/>
+          <use href="#bgStone" transform="translate(806,492) scale(.8)"/>
+          <use href="#bgStone" transform="translate(772,556) scale(.95)"/>
+          <!-- dirt clearing around the fire -->
+          <ellipse cx="480" cy="338" rx="218" ry="100" fill="url(#bgClear)"/>
+          <!-- tent, left of the fire -->
+          <g>
+            <polygon points="255,130 148,294 362,294" fill="#8a6f42"/>
+            <polygon points="255,130 148,294 255,294" fill="#c9ae76"/>
+            <polygon points="255,130 362,294 255,294" fill="#b3985e"/>
+            <polygon points="255,206 221,294 289,294" fill="#2c2114"/>
+            <line x1="255" y1="122" x2="255" y2="140" stroke="#6f4a1d" stroke-width="7" stroke-linecap="round"/>
+            <line x1="148" y1="294" x2="126" y2="308" stroke="#6f4a1d" stroke-width="5" stroke-linecap="round"/>
+            <line x1="362" y1="294" x2="384" y2="308" stroke="#6f4a1d" stroke-width="5" stroke-linecap="round"/>
+            <line x1="255" y1="130" x2="221" y2="294" stroke="#8a6f42" stroke-width="3" opacity=".55"/>
+            <line x1="255" y1="130" x2="289" y2="294" stroke="#8a6f42" stroke-width="3" opacity=".55"/>
+          </g>
+          <!-- berry bush, lower left (berry node) -->
+          <g>
+            <circle cx="118" cy="412" r="47" fill="#2c5c33"/>
+            <circle cx="176" cy="388" r="38" fill="#357045"/>
+            <circle cx="150" cy="428" r="35" fill="#27603c"/>
+            <circle cx="104" cy="392" r="4.5" fill="#d94f3d"/><circle cx="140" cy="376" r="4.5" fill="#c93a4a"/>
+            <circle cx="172" cy="398" r="4.5" fill="#d94f3d"/><circle cx="128" cy="420" r="4.5" fill="#c93a4a"/>
+            <circle cx="188" cy="424" r="4.5" fill="#d94f3d"/><circle cx="156" cy="446" r="4.5" fill="#c93a4a"/>
+            <circle cx="96" cy="438" r="4.5" fill="#d94f3d"/>
+          </g>
+          <!-- mushroom ring, bottom centre-left (mush node) -->
+          <g>
+            <ellipse cx="318" cy="512" rx="58" ry="14" fill="#24492a" opacity=".7"/>
+            <use href="#bgShroom" transform="translate(272,498)"/>
+            <use href="#bgShroom" transform="translate(300,512) scale(1.15)"/>
+            <use href="#bgShroom" transform="translate(334,518)"/>
+            <use href="#bgShroom" transform="translate(364,504) scale(.9)"/>
+            <use href="#bgShroom" transform="translate(344,486) scale(.75)"/>
+          </g>
+          <!-- herb patch, right (herb node) -->
+          <g>
+            <ellipse cx="846" cy="308" rx="54" ry="20" fill="#2c5c33"/>
+            <use href="#bgTuft" transform="translate(818,306) scale(1.25)"/>
+            <use href="#bgTuft" transform="translate(846,310) scale(1.5)"/>
+            <use href="#bgTuft" transform="translate(874,304) scale(1.15)"/>
+            <circle cx="832" cy="296" r="3" fill="#93d197"/><circle cx="862" cy="292" r="3" fill="#93d197"/>
+          </g>
+          <!-- wood pile, centre right (wood node) -->
+          <g>
+            <rect x="540" y="330" width="96" height="17" rx="8" fill="#8a6134" stroke="#5d3f1f" stroke-width="2"/>
+            <rect x="554" y="313" width="88" height="17" rx="8" fill="#a97a44" stroke="#5d3f1f" stroke-width="2"/>
+            <rect x="562" y="347" width="78" height="16" rx="8" fill="#7a5327" stroke="#5d3f1f" stroke-width="2"/>
+            <circle cx="541" cy="338" r="8" fill="#c9a86a" stroke="#5d3f1f" stroke-width="2"/>
+            <circle cx="555" cy="321" r="8" fill="#d9bc82" stroke="#5d3f1f" stroke-width="2"/>
+            <circle cx="563" cy="355" r="7.5" fill="#c9a86a" stroke="#5d3f1f" stroke-width="2"/>
+          </g>
+          <!-- stone pile, right of the logs (stone node) -->
+          <g>
+            <use href="#bgStone" transform="translate(688,434)"/>
+            <use href="#bgStone" transform="translate(718,420) scale(1.1)"/>
+            <use href="#bgStone" transform="translate(742,440) scale(.8)"/>
+          </g>
+          <!-- fire ring: stones + logs (the animated flames sit on top) -->
+          <g>
+            <circle cx="480" cy="332" r="47" fill="#59350d" opacity=".35"/>
+            <rect x="451" y="326" width="58" height="11" rx="5" fill="#7a4a22" transform="rotate(24 480 331)"/>
+            <rect x="451" y="326" width="58" height="11" rx="5" fill="#8a6134" transform="rotate(-24 480 331)"/>
+            <use href="#bgStone" transform="translate(430,316) scale(.62)"/>
+            <use href="#bgStone" transform="translate(438,346) scale(.62)"/>
+            <use href="#bgStone" transform="translate(464,362) scale(.62)"/>
+            <use href="#bgStone" transform="translate(496,362) scale(.62)"/>
+            <use href="#bgStone" transform="translate(522,346) scale(.62)"/>
+            <use href="#bgStone" transform="translate(528,316) scale(.62)"/>
+            <use href="#bgStone" transform="translate(504,298) scale(.62)"/>
+            <use href="#bgStone" transform="translate(456,298) scale(.62)"/>
+            <circle cx="480" cy="322" r="16" fill="#f5a83c" opacity=".75"/>
+            <circle cx="480" cy="324" r="8" fill="#ffd98a" opacity=".9"/>
+          </g>
+          <!-- foreground pines framing the clearing -->
+          <use href="#bgPine" transform="translate(16,318) scale(2.05)"/>
+          <use href="#bgPine" transform="translate(946,300) scale(2.15)"/>
+          <!-- grass tufts + fireflies -->
+          <use href="#bgTuft" transform="translate(420,452)"/>
+          <use href="#bgTuft" transform="translate(612,470) scale(1.2)"/>
+          <use href="#bgTuft" transform="translate(238,352) scale(.9)"/>
+          <use href="#bgTuft" transform="translate(688,268) scale(1.1)"/>
+          <use href="#bgTuft" transform="translate(520,540) scale(1.25)"/>
+          <g fill="#ffd98a">
+            <circle cx="212" cy="238" r="2.6" opacity=".8"/><circle cx="392" cy="196" r="2.2" opacity=".65"/>
+            <circle cx="586" cy="228" r="2.6" opacity=".8"/><circle cx="742" cy="188" r="2.2" opacity=".6"/>
+            <circle cx="872" cy="238" r="2.6" opacity=".75"/><circle cx="330" cy="428" r="2.2" opacity=".6"/>
+            <circle cx="648" cy="398" r="2.4" opacity=".7"/><circle cx="120" cy="300" r="2.2" opacity=".6"/>
+          </g>
+        </svg>
         <div class="tint" id="tint"></div>
         <div class="fireglow" id="fireglow"></div>
         <div class="flames" id="flames" aria-hidden="true"><span class="fl f2"></span><span class="fl f1"></span><span class="fl f3"></span></div>
@@ -745,6 +912,65 @@
     NODES.forEach(function(n){ S.nodeCd[n.id]=0; });
     SPIRITS.forEach(function(s){ S.hearts[s.id]=0; });
 
+    /* ================= persistent save (versioned, EH-B1) =================
+       Cross-reload progress lives under its own key; the existing
+       "yinghuo-lang" and "dawn-tester-unlock" keys are untouched. */
+    var SAVE_KEY = "yinghuo-save-v1";
+    var SAVE_LOADED = false;
+    function saveGame(){
+      try{
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+          v:1, day:S.day, phase:S.phase, phaseT:S.phaseT, sound:S.sound, tab:S.tab,
+          bag:S.bag, dishes:S.dishes, nodeCd:S.nodeCd, placed:S.placed,
+          hearts:S.hearts, chatted:S.chatted, today:S.today, flags:S.flags,
+          tut:S.tut, tutDone:S.tutDone, visitor:S.visitor, nextVisitIn:S.nextVisitIn,
+          totalHearts:S.totalHearts, log:S.log
+        }));
+      }catch(e){}
+    }
+    function loadGame(){
+      var raw=null;
+      try{ raw=window.localStorage.getItem(SAVE_KEY); }catch(e){}
+      if (!raw) return;
+      var d=null;
+      try{ d=JSON.parse(raw); }catch(e){ return; }
+      if (!d || d.v!==1) return;
+      function num(v, min, max){
+        v=Number(v); if (!isFinite(v)) return null;
+        v=Math.floor(v); return (v<min || v>max) ? null : v;
+      }
+      var n, k;
+      if ((n=num(d.day,1,100000))!==null) S.day=n;
+      if ((n=num(d.phase,0,3))!==null) S.phase=n;
+      if ((n=num(d.phaseT,0,PHASE_LEN-1))!==null) S.phaseT=n;
+      if (typeof d.sound==="boolean") S.sound=d.sound;
+      if (["cook","visitor","decor","roster"].indexOf(d.tab)>=0) S.tab=d.tab;
+      if (d.bag) for (k in ING){ if ((n=num(d.bag[k],0,100000))!==null) S.bag[k]=n; }
+      if (d.dishes) RECIPES.forEach(function(r){ if ((n=num(d.dishes[r.id],0,100000))!==null && n>0) S.dishes[r.id]=n; });
+      if (d.nodeCd) NODES.forEach(function(nd){ if ((n=num(d.nodeCd[nd.id],0,nd.cd))!==null) S.nodeCd[nd.id]=n; });
+      if (d.placed) DECORS.forEach(function(dc){ if (d.placed[dc.id]===true) S.placed[dc.id]=true; });
+      if (d.hearts) SPIRITS.forEach(function(sp){ if ((n=num(d.hearts[sp.id],0,5))!==null) S.hearts[sp.id]=n; });
+      if (d.chatted) SPIRITS.forEach(function(sp){ if (d.chatted[sp.id]===true) S.chatted[sp.id]=true; });
+      if (d.today){
+        ["dishes","served","hearts","jade"].forEach(function(f){ if ((n=num(d.today[f],0,100000))!==null) S.today[f]=n; });
+        if (d.today.fiveId && spirit(d.today.fiveId)) S.today.fiveId=d.today.fiveId;
+      }
+      if (d.flags) ["gathered","cooked","served","crafted","slept"].forEach(function(f){ if ((n=num(d.flags[f],0,100000))!==null) S.flags[f]=n; });
+      if ((n=num(d.tut,0,5))!==null) S.tut=n;
+      if (typeof d.tutDone==="boolean") S.tutDone=d.tutDone;
+      if (d.visitor && spirit(d.visitor.id) && recipe(d.visitor.want)){
+        var vx=num(d.visitor.x,5,95), vy=num(d.visitor.y,20,95);
+        S.visitor={ id:d.visitor.id, want:d.visitor.want, served:d.visitor.served===true,
+                    x:(vx===null?29:vx), y:(vy===null?65:vy) };
+      }
+      if ((n=num(d.nextVisitIn,-100000,100000))!==null) S.nextVisitIn=n;
+      if ((n=num(d.totalHearts,0,100000))!==null) S.totalHearts=n;
+      if (Object.prototype.toString.call(d.log)==="[object Array]")
+        S.log=d.log.filter(function(x){ return typeof x==="string"; }).slice(0,5);
+      SAVE_LOADED=true;
+    }
+    loadGame();
+
     /* ================= helpers ================= */
     function $(id){ return document.getElementById(id); }
     function t(k){ return L[S.lang][k]; }
@@ -848,7 +1074,8 @@
         "tab-cook-t":"tab_cook", "tab-visitor-t":"tab_visitor", "tab-decor-t":"tab_decor", "tab-roster-t":"tab_roster",
         "foot":"foot", "btn-sleep":"sleep" };
       for (var id in map){ var el=$(id); if (el) el.textContent = t(map[id]); }
-      document.querySelector(".scene img.bg").alt = t("scene_alt");
+      var bgEl=document.querySelector(".scene .bg");
+      if (bgEl) bgEl.setAttribute("aria-label", t("scene_alt"));
       $("btn-sound").textContent = S.sound ? t("sound_on") : t("sound_off");
       Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function(b){
         b.classList.toggle("on", b.getAttribute("data-lang")===S.lang);
@@ -861,7 +1088,7 @@
       });
     }
     function switchTab(name){
-      S.tab=name; renderStatic();
+      S.tab=name; renderStatic(); saveGame();
     }
 
     /* ================= render: bag ================= */
@@ -1057,6 +1284,7 @@
       pop(S.visitor.x, S.visitor.y-14, s.kana, "", 20);
       tone(880,.25,"sine",.05); tone(1108,.35,"sine",.05,.12);
       renderVisitor(); renderRoster(); renderSpiritLayer();
+      saveGame();
     }
     function renderSpiritLayer(){
       var layer=$("spiritlayer");
@@ -1250,6 +1478,7 @@
       renderStatus(); renderBag(); renderHotspots(); renderRecipes(); renderDecors();
       renderVisitor(); renderRoster(); renderSpiritLayer(); renderHint();
       applyTeach();
+      saveGame();
     }
 
     /* ================= day cycle ================= */
@@ -1270,6 +1499,7 @@
         } else if (S.phase===3){
           toast(t("night"));
         }
+        saveGame();
       }
       if (!S.visitor){
         S.nextVisitIn-=1;
@@ -1332,12 +1562,18 @@
     $("btn-sound").addEventListener("click", function(){
       S.sound=!S.sound;
       $("btn-sound").textContent = S.sound ? t("sound_on") : t("sound_off");
+      saveGame();
       if (S.sound) tone(880,.2,"sine",.05);
     });
 
     renderStatic();
     renderAll();
-    logLine(t("firelit"));
+    if (SAVE_LOADED){
+      $("log").innerHTML = S.log.map(function(x){ return "<li>"+x+"</li>"; }).join("");
+    } else {
+      logLine(t("firelit"));
+      saveGame();
+    }
     </script>
   
 <!-- DAWN TESTER UNLOCK (canon: TESTER UNLOCK CODE, DAWN222) -->
