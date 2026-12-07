@@ -101,8 +101,9 @@ async function suite(label, sharedMode) {
       const r = await page.evaluate((l) => {
         document.querySelector(`[data-lang="${l}"]`).click();
         const g = (id) => { const x = document.getElementById(id).getBoundingClientRect(); return { x: x.left, y: x.top, width: x.width, height: x.height }; };
-        return { hint: g("hint"), sleep: g("btn-sleep"), lock: g("btn-lock") };
+        return { hint: g("hint"), sleep: g("btn-sleep"), lock: g("btn-lock"), berry: (() => { const x = document.querySelector('.hotspot[data-node="berry"] .ring').getBoundingClientRect(); return { x: x.left, y: x.top, width: x.width, height: x.height }; })() };
       }, l);
+      check(`(i) ${vw}px ${l}: hint leaves the berry ring (tutorial step 1) clear`, !overlap(r.hint, r.berry), JSON.stringify({ hint: r.hint, berry: r.berry }));
       check(`(i) ${vw}px ${l}: hint / Sleep / lock do not overlap`, !overlap(r.hint, r.sleep) && !overlap(r.hint, r.lock) && !overlap(r.sleep, r.lock), JSON.stringify(r));
     }
   }
