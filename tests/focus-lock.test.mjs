@@ -93,7 +93,21 @@ async function suite(label, sharedMode) {
   const sleep = await page.locator("#btn-sleep").boundingBox();
   const hint = await page.locator("#hint").boundingBox();
   const overlap = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-  check("(i) lock does not cover Sleep or the hint", !overlap(box, sleep) && !overlap(box, hint) && !overlap(sleep, hint), JSON.stringify({ box, sleep, hint }));
+  check("(i) lock does not cover Sleep or the hint", !overlap(box, sleep) && !overlap(box, hint), JSON.stringify({ box, sleep, hint }));
+  // the three corner pieces stay apart in every language (EN has the widest Sleep label)
+  for (const vw of [390, 360]) {
+    await page.setViewportSize({ width: vw, height: 844 });
+    for (const l of ["zh", "en", "ja", "ko"]) {
+      const r = await page.evaluate((l) => {
+        document.querySelector(`[data-lang="${l}"]`).click();
+        const g = (id) => { const x = document.getElementById(id).getBoundingClientRect(); return { x: x.left, y: x.top, width: x.width, height: x.height }; };
+        return { hint: g("hint"), sleep: g("btn-sleep"), lock: g("btn-lock") };
+      }, l);
+      check(`(i) ${vw}px ${l}: hint / Sleep / lock do not overlap`, !overlap(r.hint, r.sleep) && !overlap(r.hint, r.lock) && !overlap(r.sleep, r.lock), JSON.stringify(r));
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => document.querySelector('[data-lang="zh"]').click());
 
   // (iii) boot is a round start
   const s0 = await lockState(page);
