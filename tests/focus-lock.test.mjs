@@ -7,8 +7,8 @@
 //         the new day re-locks; a manual unlock is respected until then
 //   (iv)  difficulty: NOT BUILT — cozy genre decision is open for Hector (todo says do not build
 //         until he picks). Reported as PENDING, never as a pass.
-// plus: vendor/dawn-focus-lock.js is byte-identical to the pinned shared v1 (MD5), and the game
-// still mounts the lock when the shared URL 404s (vendor fallback) or serves v1.
+// plus: the lock is the ONE shared lib loaded by URL (served copy MD5-pinned), the page carries no vendored copy,
+//       and when the shared URL fails the corner says so (red "!") instead of a silent game with no lock.
 //
 //   node tests/focus-lock.test.mjs            local (static server on the repo)
 //   node tests/focus-lock.test.mjs --live     https://emberhaven.dawnstudio.app/ (+ live MD5 == repo, screenshots)
@@ -24,7 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LIVE = process.argv.includes("--live");
 const LIVE_URL = process.env.BASE || "https://emberhaven.dawnstudio.app/";
 const SHARED_URL = "https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js";
-const VENDOR_MD5 = "fd113e641c27d4d26cdbea4f57fedc34"; // DawnFocusLock 1.0.0
+const VENDOR_MD5 = /* the served shared lib */ "fd113e641c27d4d26cdbea4f57fedc34"; // DawnFocusLock 1.0.0
 const md5 = (b) => createHash("md5").update(b).digest("hex");
 
 let failed = 0, passed = 0;
@@ -33,7 +33,9 @@ function check(name, ok, detail = "") {
   else { failed++; console.log("  FAIL " + name + (detail ? " — " + detail : "")); }
 }
 
-check("vendor/dawn-focus-lock.js MD5 pinned", md5(readFileSync(join(ROOT, "vendor/dawn-focus-lock.js"))) === VENDOR_MD5);
+const LIB_BODY = Buffer.from(await (await fetch(SHARED_URL, { cache: "no-store" })).arrayBuffer());
+check("shared lib served at " + SHARED_URL + " + MD5 pinned", md5(LIB_BODY) === VENDOR_MD5, md5(LIB_BODY));
+check("repo carries no vendored lock copy", !/vendor\/dawn-focus-lock/.test(readFileSync(join(ROOT, "index.html"), "utf8")) && !existsSync(join(ROOT, "vendor", "dawn-focus-lock.js")));
 
 let base, server;
 if (LIVE) {
@@ -41,8 +43,7 @@ if (LIVE) {
   const live = Buffer.from(await (await fetch(LIVE_URL, { cache: "no-store" })).arrayBuffer());
   const repo = readFileSync(join(ROOT, "index.html"));
   check("live index.html MD5 == repo", md5(live) === md5(repo), `live ${md5(live)} repo ${md5(repo)}`);
-  const lv = await fetch(LIVE_URL + "vendor/dawn-focus-lock.js", { cache: "no-store" });
-  check("live vendor fallback served + MD5", lv.ok && md5(Buffer.from(await lv.arrayBuffer())) === VENDOR_MD5);
+  check("live page carries no vendored lock copy", !/vendor\/dawn-focus-lock/.test(live.toString("utf8")));
 } else {
   const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
   server = createServer((req, res) => {
@@ -62,7 +63,7 @@ async function open(sharedMode) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   if (sharedMode === "missing") await page.route(SHARED_URL, (r) => r.fulfill({ status: 404, body: "" }));
-  if (sharedMode === "served") await page.route(SHARED_URL, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: readFileSync(join(ROOT, "vendor/dawn-focus-lock.js")) }));
+  if (sharedMode === "served") await page.route(SHARED_URL, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: LIB_BODY }));
   await page.goto(base, { waitUntil: "load" });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: "load" });
@@ -183,8 +184,24 @@ async function suite(label, sharedMode) {
   await ctx.close();
 }
 
+// shared URL down: no silent half-game — the corner shows a red "!" (tap reloads), no page error
+async function missingCheck() {
+  console.log("\n[shared URL missing]");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage(); const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.route(SHARED_URL, (r) => r.fulfill({ status: 404, body: "" }));
+  await page.goto(base, { waitUntil: "load" });
+  await page.waitForFunction(() => !!window.EMBERHAVEN, null, { timeout: 8000 }).catch(() => {});
+  const m = await page.evaluate(() => { const b = document.getElementById("btn-lock"); if (!b) return null; const r = b.getBoundingClientRect();
+    return { missing: b.getAttribute("data-dfl-missing"), text: b.textContent.trim(), w: r.width, h: r.height, right: innerWidth - r.right, top: r.top }; });
+  check("shared URL missing → corner shows the red \"!\" (no silent game without a lock)", !!m && m.missing === "true" && m.text === "!" && m.w >= 43.5 && m.top < 200 && m.right < 80, JSON.stringify(m));
+  check("shared URL missing → no page errors", errors.length === 0, errors.join(" | "));
+  await ctx.close();
+}
+
 if (LIVE) await suite("live", "live");
-else { await suite("shared URL missing -> vendor fallback", "missing"); await suite("shared URL served", "served"); }
+else { await missingCheck(); await suite("shared URL served", "served"); }
 
 console.log("\n[difficulty]\n  PENDING (iv) not built — Hector to pick: cozy challenge mode vs exempt cozy genres (todo: do not build until he picks)");
 
