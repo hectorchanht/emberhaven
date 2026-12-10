@@ -5,8 +5,10 @@
 //         nothing over the play surface (no #ceremony overlay, no toast)
 //   (iii) a round start (boot, new day) sets locked; the requested day-end card (Sleep) releases it,
 //         the new day re-locks; a manual unlock is respected until then
-//   (iv)  difficulty: NOT BUILT — cozy genre decision is open for Hector (todo says do not build
-//         until he picks). Reported as PENDING, never as a pass.
+//   (iv)  difficulty: cozy genre EXEMPT (board decision 2026-12-07, option 1 "exempt cozy genres").
+//         Pinned: the page declares <meta name="dawn:difficulty" content="exempt-cozy">, the no-fail
+//         promise (cook note) is still shown, and the README records the exemption. Adding a
+//         failure state or dropping the marker must come with a real difficulty selector instead.
 // plus: the lock is the ONE shared lib loaded by URL (served copy MD5-pinned), the page carries no vendored copy,
 //       and when the shared URL fails the corner says so (red "!") instead of a silent game with no lock.
 //
@@ -203,7 +205,14 @@ async function missingCheck() {
 if (LIVE) await suite("live", "live");
 else { await missingCheck(); await suite("shared URL served", "served"); }
 
-console.log("\n[difficulty]\n  PENDING (iv) not built — Hector to pick: cozy challenge mode vs exempt cozy genres (todo: do not build until he picks)");
+console.log("\n[difficulty]");
+{
+  const html = LIVE ? Buffer.from(await (await fetch(LIVE_URL, { cache: "no-store" })).arrayBuffer()).toString("utf8") : readFileSync(join(ROOT, "index.html"), "utf8");
+  const meta = (html.match(/<meta name="dawn:difficulty" content="([^"]+)"/) || [])[1];
+  check("(iv) page declares the cozy difficulty exemption (dawn:difficulty = exempt-cozy)", meta === "exempt-cozy", String(meta));
+  check("(iv) exemption holds only while the no-fail promise is shown (cook_note 煮乜都唔會燶)", /cook_note:"煮乜都唔會燶"/.test(html) && /id="cook-note">煮乜都唔會燶</.test(html));
+  check("(iv) README records the exemption decision", /Difficulty doctrine: cozy exemption/.test(readFileSync(join(ROOT, "README.md"), "utf8")));
+}
 
 await browser.close();
 if (server) server.close();
