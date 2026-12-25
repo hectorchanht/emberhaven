@@ -1,0 +1,21 @@
+{
+  "surfaces": [
+    {
+      "surface": "index.html",
+      "primaryAction": { "label": "採莓", "selector": "[data-node=\"berry\"]" },
+      "automated": [
+        { "step": "find what to do next", "by": "the hint shows the next step as signs and the control to touch pulses" },
+        { "step": "check whether a recipe can be cooked", "by": "each ingredient shows have/need and the cook button enables itself" },
+        { "step": "end the day", "by": "the clock rolls over by itself; Sleep only skips ahead" },
+        { "step": "save the camp", "by": "saved on every action and phase change, restored on load" }
+      ],
+      "userEffort": [
+        "1 tap to gather, no menu",
+        "1 tap to cook or build, 2 when the panel is not open",
+        "1 tap on a recipe, decoration or spirit to read about it",
+        "1 tap on the info button for the rules and what every sign means"
+      ],
+      "evaluated": "2026-12-25"
+    }
+  ]
+}

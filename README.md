@@ -14,3 +14,10 @@ Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
 ## Difficulty doctrine: cozy exemption
 
 Emberhaven is a cozy camp game with no failure state ("煮乜都唔會燶" — nothing ever burns). The Dawn difficulty doctrine (real top difficulty + player-adjustable) is **exempted for cozy genres** (board decision 2026-12-07, option 1, dawn-games listing audit). The page declares it with `<meta name="dawn:difficulty" content="exempt-cozy" />`; `tests/focus-lock.test.mjs` (iv) fails if the marker or the no-fail promise disappears. Adding a failure state (e.g. timed orders) means dropping the exemption and shipping a player-chosen difficulty selector whose top tier changes concrete numbers.
+
+## Icon law (conv-1771)
+
+Camp surfaces show a sign and a number; the word is the control's accessible name and is printed one tap away. Tap a recipe, a decoration or a spirit for its detail sheet; the info button or the hint opens "how to play" (rules, current lesson, sign legend, camp log). The one text on a surface is the open panel's short title.
+
+- Every sign comes from the shared [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js) through `gl(id, word)`. A new sign is added to `hectorchanht/dawn-studio` first, then its version goes in the `?v=` of the script tag. If the lib is down or older than the id, `gl` prints the word.
+- `tests/icon-law.test.mjs` plays the camp in four languages at 320x640 and fails on any visible word, nameless control or blank sign. `--file <html>` judges another build, `--live` the site. The fleet check is `lint.js games --only emberhaven` in agent-board.

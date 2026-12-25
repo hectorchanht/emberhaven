@@ -24,6 +24,7 @@
         --stone:#6d6a5c; --night:#1d2b26;
         --chip:#2c2a20; --chip-ink:#f5efdc;
         --shadow:0 2px 0 rgba(44,42,32,.16), 0 10px 24px rgba(44,42,32,.10);
+        --i-berry:#b8303f; --i-mush:#855a34; --i-fish:#2f6cad; --i-herb:#35793d; --i-wood:#7a5428; --i-stone:#62625a; --i-jade:#1f7a5c;
         --r-lg:14px; --r-md:10px; --r-sm:7px;
       }
       @media (prefers-color-scheme: dark){
@@ -34,6 +35,7 @@
           --bronze:#c9973f; --bronze-deep:#e0aa52; --gold:#d9a94e;
           --chip:#ece5cf; --chip-ink:#22271f;
           --shadow:0 2px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.35);
+          --i-berry:#f0808c; --i-mush:#d0a67c; --i-fish:#86b8ee; --i-herb:#84cb8a; --i-wood:#cba06a; --i-stone:#b8b8ac; --i-jade:#5cc79c;
         }
       }
       *{ box-sizing:border-box; }
@@ -48,6 +50,12 @@
         -webkit-font-smoothing:antialiased;
       }
       button{ font:inherit; cursor:pointer; min-height:2.75rem; }
+      /* signs: shared Dawn Glyph Lib, sized by the text they sit in */
+      .dg{ width:1.3em; height:1.3em; flex:none; display:inline-block; vertical-align:-.28em; }
+      .sr{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+      button:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+      .i-berry{ color:var(--i-berry); } .i-mush{ color:var(--i-mush); } .i-fish{ color:var(--i-fish); } .i-herb{ color:var(--i-herb); }
+      .i-wood{ color:var(--i-wood); } .i-stone{ color:var(--i-stone); } .i-jade{ color:var(--i-jade); }
       .px{ font-family:"DotGothic16","PingFang TC",monospace; letter-spacing:.04em; }
       .serif{ font-family:"Noto Serif TC","PingFang TC",serif; }
       .wrap{ max-width:1060px; margin:0 auto; padding:10px 12px 12px; height:100dvh; display:flex; flex-direction:column; }
@@ -58,8 +66,7 @@
         background:var(--panel); border:1.5px solid var(--line); border-radius:var(--r-lg);
         padding:9px 12px; box-shadow:var(--shadow);
       }
-      .status .brand{ font-family:"Noto Serif TC",serif; font-weight:900; font-size:20px; letter-spacing:.14em; margin-right:2px; }
-      .status .brand small{ display:block; font-family:"DotGothic16",monospace; font-weight:400; font-size:10px; letter-spacing:.22em; color:var(--ink2); }
+      .status .brand{ font-family:"Noto Serif TC",serif; font-weight:900; font-size:20px; letter-spacing:.14em; margin:0 2px 0 0; }
       .pill{
         display:inline-flex; align-items:center; gap:6px;
         background:var(--chip); color:var(--chip-ink);
@@ -70,8 +77,8 @@
       .pill.bronze{ background:var(--bronze); color:#fdf6e3; }
       .pill.heart{ background:var(--heart); color:#fff2ee; }
       .pill.ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--line); }
-      .pill .dot{ width:9px; height:9px; border-radius:2px; background:currentColor; opacity:.85; flex:none; }
       .status .spacer{ flex:1; }
+      #btn-info{ display:grid; place-items:center; width:44px; height:44px; padding:0; border:none; background:none; color:var(--ink); font-size:20px; }
       .iconbtn{
         min-height:2.75rem; min-width:2.75rem; border-radius:var(--r-md);
         border:1.5px solid var(--line); background:var(--panel2); color:var(--ink);
@@ -99,11 +106,12 @@
       .scene .vig{ position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 90px rgba(10,16,10,.45); }
       .hotspot{
         position:absolute; transform:translate(-50%,-50%);
-        min-width:44px; min-height:44px; padding:0; border:none; background:transparent;
-        display:flex; flex-direction:column; align-items:center; gap:3px; z-index:5;
+        min-width:44px; min-height:44px; padding:0; border:none; background:transparent; border-radius:16px;
+        display:flex; flex-direction:column; align-items:center; gap:3px; z-index:6; /* above a guest, who may stand next to the berry bush */
       }
       .hotspot .ring{
-        width:40px; height:40px; border-radius:50%;
+        position:relative; width:44px; height:44px; border-radius:50%; font-size:20px; color:#fff7da; --glyph-ink:#1d2b1c;
+        filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));
         border:2px dashed rgba(255,244,200,.0);
         display:flex; align-items:center; justify-content:center;
         transition:transform .15s ease;
@@ -111,13 +119,16 @@
       .hotspot.ready .ring{ border-color:rgba(255,244,200,.85); background:rgba(20,30,18,.28); animation:bob 2.2s ease-in-out infinite; }
       .hotspot:active .ring{ transform:scale(.88); }
       .hotspot .tag{
+        position:absolute; left:calc(50% + 6px); top:calc(50% + 9px);
         font-family:"DotGothic16",monospace; font-size:11px; color:#fff7da;
         background:rgba(24,32,20,.78); border:1px solid rgba(255,244,200,.5);
         padding:2px 6px 3px; border-radius:999px; white-space:nowrap; line-height:1.15;
       }
-      .hotspot.cooling{ opacity:.55; }
+      /* wood, stone and fish sit close together: their numbers go to free corners */
+      .hotspot[data-node="wood"] .tag{ top:calc(50% - 27px); }
+      .hotspot[data-node="stone"]:not(.cooling) .tag{ left:auto; right:calc(50% + 6px); }
+      .hotspot.cooling .dg{ opacity:.45; } .hotspot.cooling .tag{ color:#ffe9a8; left:50%; transform:translateX(-50%); }
       .hotspot.cooling .ring{ animation:none; border-color:rgba(255,255,255,.25); }
-      .hotspot .cd{ font-family:"DotGothic16",monospace; font-size:11px; color:#ffe9a8; }
       @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
       .fireglow{
         position:absolute; left:50%; top:55%; width:230px; height:230px; transform:translate(-50%,-50%);
@@ -128,7 +139,7 @@
       @keyframes flick{ from{ transform:translate(-50%,-50%) scale(1);} to{ transform:translate(-50%,-50%) scale(1.09);} }
       .decorslot{ position:absolute; transform:translate(-50%,-100%); z-index:4; pointer-events:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
       .spirit{
-        position:absolute; z-index:6; transform:translate(-50%,-100%);
+        position:absolute; z-index:5; transform:translate(-50%,-100%);
         background:none; border:none; padding:6px; min-height:44px;
         display:flex; flex-direction:column; align-items:center; gap:2px;
         animation:spiritin .8s cubic-bezier(.2,1.4,.4,1) both;
@@ -136,16 +147,15 @@
       @keyframes spiritin{ from{ opacity:0; transform:translate(-50%,-60%) scale(.6);} to{ opacity:1; transform:translate(-50%,-100%) scale(1);} }
       .spirit .bob{ animation:bob 2.6s ease-in-out infinite; display:block; }
       .spirit .want{
-        font-family:"DotGothic16",monospace; font-size:12px; line-height:1;
-        background:#fff8e2; color:#4a3a14; border:1.5px solid var(--bronze);
-        border-radius:999px; padding:4px 9px 5px; white-space:nowrap;
-        box-shadow:0 2px 0 rgba(0,0,0,.25);
+        position:absolute; left:calc(100% - 16px); top:8px;
+        font-size:18px; line-height:1; background:#fff8e2; color:#4a3a14; --glyph-ink:#fff8e2; border:1.5px solid var(--bronze);
+        border-radius:999px; padding:4px 9px 5px; box-shadow:0 2px 0 rgba(0,0,0,.25);
       }
-      .spirit .want b{ color:var(--heart); }
       .pop{
         position:absolute; z-index:9; pointer-events:none;
         font-family:"DotGothic16",monospace; color:#ffe9a8;
         text-shadow:2px 2px 0 #59350d, -1px -1px 0 #59350d, 1px -1px 0 #59350d, -1px 1px 0 #59350d;
+        display:inline-flex; align-items:center; gap:.2em; --glyph-ink:#59350d;
         animation:popfloat 1.15s ease-out both; white-space:nowrap;
       }
       .pop.heart-pop{ color:#ffb3a3; text-shadow:2px 2px 0 #6e1f14, -1px -1px 0 #6e1f14, 1px -1px 0 #6e1f14, -1px 1px 0 #6e1f14; }
@@ -156,16 +166,15 @@
         100%{ opacity:0; transform:translate(-50%,-190%) scale(1) rotate(0deg); }
       }
       .scene .hint{
-        position:absolute; left:10px; top:10px; z-index:7; max-width:min(55%,430px);
-        background:rgba(22,30,20,.82); color:#f7efcd; border:1px solid rgba(255,240,190,.35);
-        border-radius:var(--r-md); padding:7px 11px; font-size:13.5px; line-height:1.45;
+        position:absolute; left:6px; top:4px; z-index:7; min-height:44px; display:flex; align-items:center; gap:7px;
+        background:rgba(22,30,20,.86); color:#f7efcd; --glyph-ink:#16200f; border:1px solid rgba(255,240,190,.35);
+        border-radius:12px; padding:0 11px; font-size:18px; line-height:1;
       }
-      .scene .hint b{ color:#ffd98a; }
+      .scene .hint .n{ font-family:"DotGothic16",monospace; font-size:14px; color:#ffd98a; }
       .sleepbtn{
-        position:absolute; right:62px; top:10px; z-index:7;
-        background:var(--night); color:#e9e2c8; border:1.5px solid var(--gold);
-        border-radius:999px; padding:0 16px; font-family:"DotGothic16",monospace; font-size:14px;
-        box-shadow:0 3px 0 rgba(0,0,0,.35);
+        position:absolute; right:54px; top:4px; z-index:7; width:44px; height:44px; padding:0;
+        display:grid; place-items:center; font-size:20px;
+        background:var(--night); color:#e9e2c8; border:1.5px solid var(--gold); border-radius:12px;
       }
 
       /* ---------- one-screen panels & tabs ---------- */
@@ -174,13 +183,11 @@
         margin-top:10px; background:var(--panel); border:1.5px solid var(--line);
         border-radius:var(--r-lg); box-shadow:var(--shadow); padding:7px 12px; flex:none;
       }
-      .bagtitle{ font-family:"Noto Serif TC",serif; font-weight:900; font-size:16px; letter-spacing:.06em; white-space:nowrap; }
-      .bagtitle .en{ font-family:"DotGothic16",monospace; font-weight:400; font-size:10px; letter-spacing:.18em; color:var(--ink2); }
       .tabbar{ display:flex; gap:6px; margin-top:10px; flex:none; }
       .tabbar button{
         flex:1; min-height:3rem; border-radius:var(--r-md); position:relative;
         border:1.5px solid var(--line); background:var(--panel2); color:var(--ink);
-        font-family:"Noto Serif TC",serif; font-weight:900; font-size:16px; letter-spacing:.08em;
+        display:grid; place-items:center; font-size:22px;
       }
       .tabbar button.on{ background:var(--jade); border-color:var(--jade-deep); color:#f2fbf5; box-shadow:0 3px 0 var(--jade-deep); }
       .tabbadge{
@@ -202,28 +209,38 @@
       .card h2 .en{ font-family:"DotGothic16",monospace; font-weight:400; font-size:11px; letter-spacing:.2em; color:var(--ink2); }
       .card .sub{ margin:0 0 10px; color:var(--ink2); font-size:13.5px; line-height:1.5; }
       .bag{ display:flex; flex-wrap:wrap; gap:6px; }
-      .bag .pill{ font-size:13.5px; padding:4px 10px 5px; }
-      .bag .pill.zero{ opacity:.38; }
-      .bag .pill.dish{ background:var(--bronze); color:#fdf6e3; }
+      .bag .pill{ font-size:15px; padding:4px 6px; gap:4px; background:none; color:var(--ink); --glyph-ink:var(--panel); }
+      .bag .pill.zero{ opacity:.5; }
+      .bag .pill.dish{ background:var(--bronze); color:#fdf6e3; --glyph-ink:#6f4a1d; padding:4px 9px; }
+
 
       .recipe{
         border:1.5px solid var(--line); border-radius:var(--r-md); background:var(--panel2);
-        padding:11px 12px; margin-top:9px;
+        padding:7px 9px 7px 0; margin-top:8px; display:flex; align-items:center; gap:8px; --glyph-ink:var(--panel2);
       }
-      .recipe .top{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-      .recipe .name{ font-family:"Noto Serif TC",serif; font-weight:900; font-size:17px; }
-      .recipe .fx{ margin-left:auto; }
-      .recipe .line{ margin:5px 0 9px; font-size:13.5px; color:var(--ink2); line-height:1.5; }
-      .recipe .row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-      .need{ font-family:"DotGothic16",monospace; font-size:13px; border-radius:999px; padding:4px 10px 5px; border:1.5px solid var(--line); background:var(--panel); }
-      .need.ok{ border-color:var(--jade); color:var(--jade-deep); }
-      .need.lack{ border-color:var(--heart); color:var(--heart); }
+      .more{
+        flex:1; min-width:0; min-height:44px; display:flex; align-items:center; gap:12px; text-align:left;
+        border:none; background:none; color:inherit; padding:0 0 0 10px; border-radius:var(--r-md);
+      }
+      .more .art{ position:relative; flex:none; width:44px; height:44px; display:grid; place-items:center; font-size:28px; color:var(--bronze-deep); }
+      .more .art > svg:not(.dg){ width:40px; height:40px; }
+      .more .badge{
+        position:absolute; right:-9px; bottom:-3px; display:inline-flex; align-items:center; gap:1px; border-radius:999px; padding:1px 5px 2px 3px;
+        font-family:"DotGothic16",monospace; font-size:12px; line-height:1.2; background:var(--jade-deep); color:var(--panel);
+      }
+      .needs{ display:flex; flex-wrap:wrap; gap:5px; }
+
+      .need{ display:inline-flex; align-items:center; gap:4px; line-height:1.1; color:var(--ink); --glyph-ink:var(--panel); font-family:"DotGothic16",monospace; font-size:14px; border-radius:999px; padding:4px 10px 5px; border:1.5px solid var(--line); background:var(--panel); }
+      .need.ok{ border-color:var(--jade); }
+      .need.lack{ border-color:var(--heart); border-style:dashed; }
       .cookbtn, .servebtn, .craftbtn{
-        margin-left:auto; border:none; border-radius:999px; padding:0 18px;
-        background:var(--fire); color:#fff6e8; font-family:"DotGothic16",monospace; font-size:15px;
-        box-shadow:0 3px 0 #9c430d; min-height:2.6rem;
+        flex:none; margin-left:auto; border:none; border-radius:999px; padding:0 14px; min-width:54px;
+        display:inline-flex; align-items:center; justify-content:center; gap:6px;
+        background:var(--fire); color:#fff6e8; font-family:"DotGothic16",monospace; font-size:20px;
+        box-shadow:0 3px 0 #9c430d; min-height:44px; --glyph-ink:#9c430d;
       }
       .cookbtn:disabled, .craftbtn:disabled{ background:var(--stone); box-shadow:0 3px 0 rgba(0,0,0,.25); opacity:.65; cursor:not-allowed; }
+      .cookbtn.busy .dg{ animation:bob .45s ease-in-out infinite; }
       .cookbtn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 #9c430d; }
       .servebtn{ background:var(--heart); box-shadow:0 3px 0 #8e2a1d; }
       .craftbtn{ background:var(--jade); box-shadow:0 3px 0 var(--jade-deep); }
@@ -232,15 +249,23 @@
       .visitor-card{ border:1.5px solid var(--bronze); background:linear-gradient(180deg, var(--panel), var(--panel2)); }
       .hearts{ display:inline-flex; gap:2px; font-size:16px; color:var(--heart); letter-spacing:.06em; }
       .hearts .off{ color:var(--line); }
-      .roster{ display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:8px; margin-top:10px; }
+      .guest{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
+      .guest .more{ flex:1 1 100%; padding:0; }
+      .guest .more > svg:not(.dg){ flex:none; width:72px; height:76px; }
+      .guest .servebtn{ margin-left:0; flex:1 1 0; }
+      .guest .want{ margin-left:auto; font-size:40px; color:var(--bronze-deep); }
+      .chatbtn{ background:var(--jade); box-shadow:0 3px 0 var(--jade-deep); }
+      .alone{ display:flex; align-items:center; justify-content:center; gap:16px; padding:24px 0; font-size:34px; color:var(--ink2); }
+      .roster{ display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin-top:10px; }
       .mate{
         border:1.5px solid var(--line); border-radius:var(--r-md); background:var(--panel2);
-        padding:9px; text-align:center;
+        padding:8px 4px; text-align:center; position:relative; color:var(--ink); --glyph-ink:var(--panel2);
       }
-      .mate .nm{ font-family:"Noto Serif TC",serif; font-weight:900; font-size:15px; margin-top:4px; }
-      .mate .fav{ font-size:11.5px; color:var(--ink2); margin-top:2px; line-height:1.4; }
+      .mate .hearts{ font-size:13px; letter-spacing:0; }
+      .mate .fav{ font-size:22px; color:var(--bronze-deep); line-height:1.2; }
+      .mate .at{ position:absolute; top:4px; right:5px; font-size:16px; color:var(--heart); }
       .mate.here{ border-color:var(--heart); box-shadow:0 0 0 2px rgba(217,79,61,.25); }
-      .log{ list-style:none; margin:10px 0 0; padding:0; font-size:13.5px; line-height:1.55; color:var(--ink2); }
+      .log{ list-style:none; margin:6px 0 0; padding:0; font-size:13.5px; line-height:1.55; color:var(--ink2); }
       .log li{ padding:6px 0; border-top:1px dashed var(--line); }
       .log li:first-child{ border-top:none; }
       .log b{ color:var(--ink); }
@@ -251,6 +276,27 @@
         transition:opacity .3s ease, transform .3s ease; max-width:92vw; text-align:center;
         font-family:"DotGothic16","PingFang TC",monospace;
       }
+      .toast{ display:flex; align-items:center; gap:8px; --glyph-ink:var(--night); }
+      .toast .dg{ font-size:20px; }
+      /* ---------- detail views: the words live here, one tap away ---------- */
+      .sheet{
+        width:min(460px,100%); max-width:none; max-height:84dvh; margin:auto auto 0; padding:0; overflow:auto; overscroll-behavior:contain;
+        border:1.5px solid var(--line); border-bottom:none; border-radius:18px 18px 0 0;
+        background:var(--panel); color:var(--ink); --glyph-ink:var(--panel);
+      }
+      .sheet::backdrop{ background:rgba(16,22,14,.6); }
+      .sheet[open]{ animation:panelin .24s cubic-bezier(.2,.8,.2,1) both; }
+      .sheet-in{ padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px)); font-size:15px; line-height:1.6; }
+      .sheet-head{ display:flex; align-items:center; gap:10px; position:sticky; top:0; background:var(--panel); z-index:1; }
+      .sheet-head h2{ margin:0; flex:1; font-family:"Noto Serif TC",serif; font-weight:900; font-size:20px; line-height:1.3; }
+      .sheet-x{ width:44px; height:44px; padding:0; display:grid; place-items:center; border:none; background:none; color:var(--ink); font-size:20px; }
+      .sheet p{ margin:6px 0; }
+      .sheet .art{ display:flex; justify-content:center; font-size:56px; color:var(--bronze-deep); padding:4px 0 8px; }
+      .sheet h3{ margin:18px 0 2px; font-size:16px; display:flex; align-items:center; gap:8px; }
+      .sheet h3 .dg{ color:var(--bronze-deep); }
+      .sheet .needs{ margin-top:10px; }
+      .legend{ display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:6px 12px; margin:6px 0 0; padding:0; list-style:none; font-size:14px; line-height:1.35; }
+      .legend li{ display:flex; align-items:center; gap:7px; } .legend .dg{ font-size:17px; }
       .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
       .foot{ margin:14px 0 2px; color:var(--ink2); font-size:12.5px; line-height:1.6; text-align:center; }
       @media (max-width:560px){
@@ -258,67 +304,24 @@
            content (first two recipes + their cook buttons) fits the viewport
            without inner scrolling; the panel scrolls only for extra content */
         .wrap{ padding:6px 8px 8px; }
-        .status{ padding:5px 8px; gap:5px; border-radius:10px; }
-        .status .brand{ font-size:15px; letter-spacing:.08em; }
-        .status .brand small{ display:none; }
-        .status .pill{ font-size:11.5px; padding:3px 8px 4px; }
-        .status .pill .dot{ width:7px; height:7px; }
-        .status .spacer{ display:none; }
-        .langseg{ gap:3px; margin-left:auto; }
-        .langseg button{ min-height:1.9rem; padding:0 7px; font-size:11.5px; border-radius:7px; }
-        .iconbtn{ min-height:1.9rem; min-width:1.9rem; font-size:11.5px; padding:0 7px; border-radius:7px; }
+        .status{ padding:5px 4px 5px 8px; gap:5px; border-radius:10px; flex-wrap:nowrap; }
+        .status .brand{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+        .status .pill{ font-size:14px; padding:4px 8px 5px; gap:4px; }
         .daybar{ height:5px; margin-top:5px; }
-        .scene{ flex:0 0 auto; height:136px; min-height:0; margin-top:6px; border-radius:12px; }
-        .scene .hint{ font-size:11px; padding:5px 8px; line-height:1.35; max-width:64%; left:6px; top:6px; }
-        .sleepbtn{ font-size:12px; padding:3px 9px; min-height:2rem; right:54px; top:6px; max-width:100px; white-space:normal; line-height:1.15; border-radius:12px; text-align:center; }
-        .scene .hint{ max-width:calc(100% - 172px); } /* Sleep (<=100px, may wrap) + the lock share the top-right */
-        .hotspot{ min-width:36px; min-height:36px; }
-        .hotspot .ring{ width:30px; height:30px; }
-        .hotspot .tag{ font-size:10px; padding:1px 5px 2px; }
-        .bagstrip{ flex-wrap:nowrap; padding:4px 8px; margin-top:6px; gap:6px; border-radius:10px; }
-        .bagtitle{ font-size:13px; }
-        .bag{ flex:1 1 auto; flex-wrap:nowrap; gap:3px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+        .scene{ flex:0 0 auto; height:clamp(176px,30dvh,290px); min-height:0; margin-top:6px; border-radius:12px; }
+        .hotspot .ring{ width:38px; height:38px; }
+        .bagstrip{ flex-wrap:nowrap; padding:3px 4px; margin-top:6px; border-radius:10px; }
+        .bag{ flex:1 1 auto; flex-wrap:nowrap; gap:0; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
         .bag::-webkit-scrollbar{ display:none; }
-        .bag .pill{ font-size:11px; padding:3px 5px 4px; gap:4px; flex:none; }
-        .bag .pill .dot{ width:6px; height:6px; }
+        .bag .pill{ flex:none; }
         .tabbar{ margin-top:6px; gap:4px; }
-        .tabbar button{ min-height:2.3rem; font-size:14px; border-radius:8px; }
+        .tabbar button{ min-height:44px; border-radius:8px; }
         .panels{ margin-top:6px; }
-        .card{ padding:9px 10px; border-radius:10px; }
-        .card h2{ font-size:16px; margin-bottom:2px; }
-        .card h2 .en, .bagtitle .en{ display:none; }
-        .card h2 .pill{ font-size:11px; padding:3px 8px 4px; }
-        .card .sub{ font-size:12px; margin-bottom:4px; line-height:1.4; }
-        .recipe{ padding:7px 9px; margin-top:6px; }
-        .recipe .name{ font-size:15px; }
-        .recipe .line{ margin:3px 0 6px; font-size:12px; line-height:1.4; }
-        .need{ font-size:11.5px; padding:3px 8px 4px; }
-        .cookbtn, .servebtn, .craftbtn{ min-height:2.15rem; font-size:13.5px; padding:0 14px; }
-      }
-      @media (max-width:560px) and (max-height:700px){
-        /* short phones: squeeze the scene further so two recipes still fit */
-        .scene{ height:108px; }
-        .langseg button, .iconbtn{ min-height:1.7rem; }
-        .tabbar button{ min-height:2.05rem; }
-      }
-
-      @media (max-width:480px){
-        /* EH-B3: on narrow screens the right-side hotspot labels (herb / stone /
-           fish) fan out to different sides of their rings — herb & stone tags sit
-           left of the ring, fish & wood tags above it — so the three labels never
-           overlap each other and stay inside the scene */
-        .scene{ height:140px; }
-        .hotspot .tag{ font-size:9.5px; padding:1px 5px 2px; }
-        .hotspot[data-node="herb"] .tag,
-        .hotspot[data-node="stone"] .tag{
-          position:absolute; right:calc(100% + 3px); top:50%; transform:translateY(-50%);
-        }
-        .hotspot[data-node="wood"] .tag,
-        .hotspot[data-node="fish"] .tag{
-          position:absolute; bottom:calc(100% + 3px); left:50%; top:auto;
-        }
-        .hotspot[data-node="wood"] .tag{ transform:translateX(-50%); }
-        .hotspot[data-node="fish"] .tag{ transform:translateX(-58%); }
+        .card{ padding:7px 9px 9px; border-radius:10px; }
+        .card h2{ font-size:16px; margin-bottom:0; }
+        .recipe{ margin-top:6px; padding-top:5px; padding-bottom:6px; }
+        .more{ gap:10px; padding-left:5px; }
+        .need{ padding:3px 7px 4px; }
       }
 
       /* ---------- animation system ---------- */
@@ -401,7 +404,7 @@
       #ceremony{
         position:absolute; inset:0; z-index:12; display:flex; flex-direction:column;
         align-items:center; justify-content:center; gap:9px;
-        background:rgba(16,22,14,.48); padding:16px;
+        background:rgba(16,22,14,.62); padding:16px; --glyph-ink:#1c2418;
       }
       #ceremony[hidden]{ display:none; }
       /* --- GAME FOCUS LOCK (shared DawnFocusLock v1): scene top-right corner --- */
@@ -411,9 +414,11 @@
       .cer-title{
         font-family:"Noto Serif TC",serif; font-weight:900; font-size:21px; letter-spacing:.1em;
         color:#ffedb5; text-shadow:0 2px 0 rgba(0,0,0,.5); text-align:center;
+        display:flex; align-items:center; gap:8px;
         animation:cerpop .45s cubic-bezier(.2,1.5,.4,1) both;
       }
       .cer-item{
+        display:flex; align-items:center; gap:8px;
         font-family:"DotGothic16","PingFang TC",monospace; font-size:17px;
         background:rgba(28,36,24,.92); color:#f5efdc; border:1.5px solid var(--gold);
         border-radius:999px; padding:7px 18px 8px;
@@ -444,7 +449,7 @@
         .pop{ animation-duration:.01s; }
         .ember, .steam{ display:none; }
         .spirit.eating .bob, .spirit.happy .bob, .decorslot.drop{ animation:none; }
-        .flames .fl, .gp, .cer-item, .cer-title, .panel.on, .scene{ animation:none; }
+        .flames .fl, .gp, .cer-item, .cer-title, .panel.on, .scene, .sheet[open], .cookbtn.busy .dg{ animation:none; }
         .teach{ animation:none !important; box-shadow:0 0 0 3px rgba(255,214,110,.95); }
       }
     </style>
@@ -469,11 +474,10 @@
     <div class="wrap">
       <!-- status strip -->
       <header class="status" aria-label="營地狀態">
-        <div class="brand">玉降營火<small>JADEFALL CAMPFIRE</small></div>
-        <span class="pill" id="st-day">第 1 日</span>
-        <span class="pill jade" id="st-phase"><span class="dot"></span>朝・採集時</span>
-        <span class="pill bronze" id="st-jade">玉 0</span>
-        <span class="pill heart" id="st-hearts">♥ 0</span>
+        <h1 class="brand">玉降營火</h1>
+        <span class="pill jade" id="st-day" role="img"></span>
+        <span class="pill bronze" id="st-jade" role="img"></span>
+        <span class="pill heart" id="st-hearts" role="img"></span>
         <span class="spacer"></span>
         <div class="langseg" role="group" aria-label="Language / 語言">
           <button type="button" data-lang="zh">繁中</button>
@@ -481,6 +485,7 @@
           <button type="button" data-lang="ja">日本語</button>
           <button type="button" data-lang="ko">한국어</button>
         </div>
+        <button id="btn-info" type="button" aria-haspopup="dialog"></button>
         <button class="iconbtn" id="btn-sound" type="button" aria-label="Sound">音 ON</button>
       </header>
       <div class="daybar" aria-hidden="true"><i id="dayfill"></i></div>
@@ -625,7 +630,7 @@
         <div class="tint" id="tint"></div>
         <div class="fireglow" id="fireglow"></div>
         <div class="flames" id="flames" aria-hidden="true"><span class="fl f2"></span><span class="fl f1"></span><span class="fl f3"></span></div>
-        <div id="ceremony" hidden><div class="cer-title" id="cer-title"></div><div id="cer-items"></div></div>
+        <div id="ceremony" role="status" hidden><div class="cer-title" id="cer-title"></div><div id="cer-items"></div></div>
         <div id="flylayer" aria-hidden="true"></div>
         <div id="fxlayer" aria-hidden="true"></div>
         <div class="vig"></div>
@@ -633,89 +638,107 @@
         <div id="hotlayer"></div>
         <div id="spiritlayer"></div>
         <div id="poplayer"></div>
-        <div class="hint" id="hint"></div>
-        <button class="sleepbtn" id="btn-sleep" type="button">☾ 瞓覺・到聽朝</button>
+        <button class="hint" id="hint" type="button" aria-haspopup="dialog"></button>
+        <button class="sleepbtn" id="btn-sleep" type="button"></button>
       </section>
 
       <!-- bag strip (always visible) -->
       <div class="bagstrip">
-        <span class="bagtitle"><span id="bag-h">背囊</span> <span class="en" id="bag-en">BAG</span></span>
-        <div class="bag" id="bag"></div>
+        <div class="bag" id="bag" role="group"></div>
       </div>
 
       <!-- tabs: one screen, no page scroll -->
-      <nav class="tabbar" role="tablist" aria-label="Panels">
-        <button type="button" data-tab="cook" class="on"><span id="tab-cook-t">煮食</span></button>
-        <button type="button" data-tab="visitor"><span id="tab-visitor-t">訪客</span><span class="tabbadge" id="visitor-badge" hidden>♥</span></button>
-        <button type="button" data-tab="decor"><span id="tab-decor-t">佈置</span></button>
-        <button type="button" data-tab="roster"><span id="tab-roster-t">名冊</span></button>
+      <nav class="tabbar" role="tablist" id="tabbar">
+        <button type="button" role="tab" id="tab-cook" data-tab="cook" aria-controls="panel-cook" class="on"></button>
+        <button type="button" role="tab" id="tab-visitor" data-tab="visitor" aria-controls="panel-visitor"><span class="tabbadge" id="visitor-badge" hidden>♥</span></button>
+        <button type="button" role="tab" id="tab-decor" data-tab="decor" aria-controls="panel-decor"></button>
+        <button type="button" role="tab" id="tab-roster" data-tab="roster" aria-controls="panel-roster"></button>
       </nav>
 
+      <!-- one short title per panel (the tab's name); every other word sits in a detail sheet -->
       <main class="panels">
-        <section class="card panel on" id="panel-cook" aria-label="Cooking">
-          <h2><span id="cook-h">營火煮食</span> <span class="en" id="cook-en">COOK AT THE FIRE</span> <span class="pill" id="cook-note">煮乜都唔會燶</span></h2>
-          <p class="sub" id="cook-sub">食譜印幾多料，就用幾多料 —— 煮好端去俾訪客，啱佢心水就多一粒心。</p>
+        <section class="card panel on" id="panel-cook" role="tabpanel" aria-labelledby="cook-h">
+          <h2 id="cook-h">煮食</h2>
           <div id="recipes"></div>
         </section>
-
-        <section class="card panel visitor-card" id="panel-visitor" aria-label="Visitor">
-          <h2><span id="visitor-h">訪客</span> <span class="en" id="visitor-en">VISITOR</span></h2>
+        <section class="card panel visitor-card" id="panel-visitor" role="tabpanel" aria-labelledby="visitor-h">
+          <h2 id="visitor-h">訪客</h2>
           <div id="visitor-body"></div>
         </section>
-
-        <section class="card panel" id="panel-decor" aria-label="Decorate">
-          <h2><span id="decor-h">佈置營地</span> <span class="en" id="decor-en">DECORATE</span> <span class="pill jade" id="warm-pill">暖意 0</span></h2>
-          <p class="sub" id="decor-sub">暖意 3 起：端上心水菜額外 +1 心。佈置會引嚟唔同嘅靈。</p>
+        <section class="card panel" id="panel-decor" role="tabpanel" aria-labelledby="decor-h">
+          <h2><span id="decor-h">佈置</span> <span class="pill jade" id="warm-pill" role="img"></span></h2>
           <div id="decors"></div>
         </section>
-
-        <section class="card panel" id="panel-roster" aria-label="Spirit friends">
-          <h2><span id="roster-h">靈友名冊</span> <span class="en" id="roster-en">SPIRIT FRIENDS</span></h2>
-          <p class="sub" id="roster-sub">玉降諸靈輪流嚟坐 —— 心滿 5 粒，佢就係你營地嘅老朋友。</p>
+        <section class="card panel" id="panel-roster" role="tabpanel" aria-labelledby="roster-h">
+          <h2 id="roster-h">名冊</h2>
           <div class="roster" id="roster"></div>
-          <ul class="log" id="log"></ul>
-          <p class="foot" id="foot">玉降營火 ・ 棲 —— 冇計時追趕，冇失敗；坐低，煮啲嘢，陪啲靈過一日。</p>
         </section>
       </main>
     </div>
+
+    <!-- how to play: rules, sign legend, camp log -->
+    <dialog class="sheet" id="info" aria-labelledby="info-h"><div class="sheet-in">
+      <div class="sheet-head"><h2 id="info-h">玩法</h2><button class="sheet-x" type="button" data-close></button></div>
+      <p id="info-day"></p>
+      <p id="info-now"></p>
+      <h3 id="info-cook-h"></h3>
+      <p id="cook-note">煮乜都唔會燶</p>
+      <p id="cook-sub"></p>
+      <h3 id="info-decor-h"></h3>
+      <p id="decor-sub"></p>
+      <h3 id="info-roster-h"></h3>
+      <p id="roster-sub"></p>
+      <h3 id="info-legend-h"></h3>
+      <ul class="legend" id="legend"></ul>
+      <h3 id="info-log-h"></h3>
+      <ul class="log" id="log"></ul>
+      <p class="foot" id="foot"></p>
+    </div></dialog>
+    <!-- one recipe / decoration / spirit -->
+    <dialog class="sheet" id="detail" aria-labelledby="detail-h"><div class="sheet-in">
+      <div class="sheet-head"><h2 id="detail-h"></h2><button class="sheet-x" type="button" data-close></button></div>
+      <div id="detail-body"></div>
+    </div></dialog>
     <div class="toast" id="toast" role="status"></div>
 
     <!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
     <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+    <!-- Dawn Glyph Lib: every sign on the camp surfaces; new signs are added there, never here. -->
+    <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.9.0"></script>
     <script>
     "use strict";
     /* ================= data (single source: printed = computed) ================= */
     var ING = {
-      berry:{ zh:"莓",   en:"Berry",  ja:"ベリー", ko:"베리",   c:"#c93a4a" },
-      mush: { zh:"菌",   en:"Shroom", ja:"キノコ", ko:"버섯",   c:"#a9805a" },
-      fish: { zh:"魚",   en:"Fish",   ja:"魚",     ko:"생선",   c:"#4a86c9" },
-      herb: { zh:"香草", en:"Herb",   ja:"ハーブ", ko:"허브",   c:"#4f9e57" },
-      wood: { zh:"柴",   en:"Wood",   ja:"薪",     ko:"장작",   c:"#8a6134" },
-      stone:{ zh:"石",   en:"Stone",  ja:"石",     ko:"돌",     c:"#7d7d74" },
-      jade: { zh:"玉",   en:"Jade",   ja:"玉",     ko:"옥",     c:"#1f7a5c" }
+      berry:{ g:"berry", zh:"莓",   en:"Berry",  ja:"ベリー", ko:"베리",   c:"#c93a4a" },
+      mush: { g:"mushroom", zh:"菌",   en:"Shroom", ja:"キノコ", ko:"버섯",   c:"#a9805a" },
+      fish: { g:"fish", zh:"魚",   en:"Fish",   ja:"魚",     ko:"생선",   c:"#4a86c9" },
+      herb: { g:"res-herb", zh:"香草", en:"Herb",   ja:"ハーブ", ko:"허브",   c:"#4f9e57" },
+      wood: { g:"res-wood", zh:"柴",   en:"Wood",   ja:"薪",     ko:"장작",   c:"#8a6134" },
+      stone:{ g:"res-stone", zh:"石",   en:"Stone",  ja:"石",     ko:"돌",     c:"#7d7d74" },
+      jade: { g:"jade", zh:"玉",   en:"Jade",   ja:"玉",     ko:"옥",     c:"#1f7a5c" }
     };
     var NODES = [
-      { id:"berry", ing:"berry", n:2, cd:26, x:17, y:66, zh:"莓叢", en:"Berry bush",  ja:"ベリー茂み", ko:"베리 덤불", pop:"ポンッ", sfx:660 },
-      { id:"mush",  ing:"mush",  n:2, cd:32, x:33, y:85, zh:"菌環", en:"Shroom ring", ja:"キノコの輪", ko:"버섯 고리", pop:"モコッ", sfx:520 },
-      { id:"herb",  ing:"herb",  n:2, cd:30, x:88, y:50, zh:"香草叢", en:"Herb patch", ja:"ハーブ畑", ko:"허브 밭", pop:"サワッ", sfx:740 },
-      { id:"fish",  ing:"fish",  n:1, cd:38, x:89, y:84, tagUp:true, zh:"溪邊・釣魚", en:"Stream・fish", ja:"川辺・釣り", ko:"시냇가・낚시", pop:"パシャッ", sfx:440 },
-      { id:"wood",  ing:"wood",  n:2, cd:22, x:61, y:57, zh:"柴堆", en:"Wood pile",   ja:"薪の山", ko:"장작 더미", pop:"コツン", sfx:300 },
-      { id:"stone", ing:"stone", n:1, cd:34, x:74, y:71, zh:"石堆", en:"Stone pile",  ja:"石の山", ko:"돌무더기", pop:"ゴツン", sfx:240 }
+      { id:"berry", ing:"berry", n:2, cd:26, x:17, y:66, zh:"莓叢", en:"Berry bush",  ja:"ベリー茂み", ko:"베리 덤불", sfx:660 },
+      { id:"mush",  ing:"mush",  n:2, cd:32, x:33, y:85, zh:"菌環", en:"Shroom ring", ja:"キノコの輪", ko:"버섯 고리", sfx:520 },
+      { id:"herb",  ing:"herb",  n:2, cd:30, x:88, y:50, zh:"香草叢", en:"Herb patch", ja:"ハーブ畑", ko:"허브 밭", sfx:740 },
+      { id:"fish",  ing:"fish",  n:1, cd:38, x:89, y:84, zh:"溪邊・釣魚", en:"Stream・fish", ja:"川辺・釣り", ko:"시냇가・낚시", sfx:440 },
+      { id:"wood",  ing:"wood",  n:2, cd:22, x:61, y:57, zh:"柴堆", en:"Wood pile",   ja:"薪の山", ko:"장작 더미", sfx:300 },
+      { id:"stone", ing:"stone", n:1, cd:34, x:74, y:71, zh:"石堆", en:"Stone pile",  ja:"石の山", ko:"돌무더기", sfx:240 }
     ];
     var RECIPES = [
-      { id:"berrytea", zh:"莓果香草茶", en:"Berry-herb tea", ja:"ベリーとハーブのお茶", ko:"베리 허브차", needs:{berry:2, herb:1},
+      { id:"berrytea", g:"dish-tea", zh:"莓果香草茶", en:"Berry-herb tea", ja:"ベリーとハーブのお茶", ko:"베리 허브차", needs:{berry:2, herb:1},
         line:{ zh:"酸甜暖胃，玉藻前嘅心水。", en:"Sweet-tart and warming — Tamamo's favourite.", ja:"甘酸っぱくて体が温まる、玉藻前のお気に入り。", ko:"새콤달콤하고 속이 따뜻해지는, 타마모가 좋아하는 차." },
         fx:{ zh:"暖胃", en:"Warms", ja:"温まる", ko:"따뜻함" } },
-      { id:"grillfish", zh:"香草烤魚", en:"Herb-grilled fish", ja:"ハーブ焼き魚", ko:"허브 구이 생선", needs:{fish:1, herb:1},
+      { id:"grillfish", g:"dish-grillfish", zh:"香草烤魚", en:"Herb-grilled fish", ja:"ハーブ焼き魚", ko:"허브 구이 생선", needs:{fish:1, herb:1},
         line:{ zh:"皮脆肉香，化貓聞到就嚟。", en:"Crisp skin, deep aroma — Bakeneko comes running.", ja:"皮はパリッと香り豊か。化猫が匂いで寄ってくる。", ko:"껍질은 바삭하고 향긋해서 바케네코가 냄새를 맡고 온다." },
         fx:{ zh:"香脆", en:"Crisp", ja:"パリッ", ko:"바삭" } },
-      { id:"mushsoup", zh:"菌菇濃湯", en:"Shroom soup", ja:"キノコのスープ", ko:"버섯 수프", needs:{mush:2, herb:1},
+      { id:"mushsoup", g:"dish-soup", zh:"菌菇濃湯", en:"Shroom soup", ja:"キノコのスープ", ko:"버섯 수프", needs:{mush:2, herb:1},
         line:{ zh:"一碗落肚，成身鬆晒。", en:"One bowl and the whole body unwinds.", ja:"一杯で体の力がふっと抜ける。", ko:"한 그릇이면 온몸이 스르르 풀린다." },
         fx:{ zh:"鬆弛", en:"Relaxes", ja:"ほぐれる", ko:"이완" } },
-      { id:"berryplate", zh:"鮮莓玉盤", en:"Fresh berry plate", ja:"フレッシュベリーの盛り合わせ", ko:"신선한 베리 한 접시", needs:{berry:3}, act:{ zh:"擺盤", en:"Plate it", ja:"盛りつける", ko:"담아내기" }, pop:"シャキッ",
+      { id:"berryplate", g:"dish-berries", zh:"鮮莓玉盤", en:"Fresh berry plate", ja:"フレッシュベリーの盛り合わせ", ko:"신선한 베리 한 접시", needs:{berry:3}, act:{ zh:"擺盤", en:"Plate it", ja:"盛りつける", ko:"담아내기" },
         line:{ zh:"洗淨擺靚上盤，河童最鍾意呢種鮮。", en:"Washed and plated pretty — Kappa loves it this fresh.", ja:"洗ってきれいに盛るだけ。河童はこの鮮度が大好き。", ko:"깨끗이 씻어 예쁘게 담았다. 갓파가 좋아하는 신선함." },
         fx:{ zh:"清鮮", en:"Fresh", ja:"フレッシュ", ko:"신선" } },
-      { id:"feast", zh:"營火大盛", en:"Campfire feast", ja:"焚き火の大盛り", ko:"모닥불 한상", needs:{fish:2, mush:1},
+      { id:"feast", g:"dish-feast", zh:"營火大盛", en:"Campfire feast", ja:"焚き火の大盛り", ko:"모닥불 한상", needs:{fish:2, mush:1},
         line:{ zh:"魚同菌一鑊熟，天狗話要有酒咁款。", en:"Fish and shrooms in one pan — Tengu approves.", ja:"魚とキノコを一つの鍋で。天狗も大満足。", ko:"생선과 버섯을 한 냄비에. 텐구가 만족할 한 상." },
         fx:{ zh:"豐盛", en:"Hearty", ja:"豪華", ko:"푸짐" } }
     ];
@@ -751,32 +774,33 @@
         svg:'<svg width="56" height="60" viewBox="0 0 56 60"><ellipse cx="28" cy="53" rx="15" ry="6" fill="#7a5a34"/><path d="M13 52 Q12 30 28 28 Q44 30 43 52 Z" fill="#7d8aa0" stroke="#39445a" stroke-width="2"/><path d="M18 16 Q15 4 22 6 Q24 12 23 17 Z" fill="#f2e3b6" stroke="#8a6d3b" stroke-width="1.8"/><path d="M38 16 Q41 4 34 6 Q32 12 33 17 Z" fill="#f2e3b6" stroke="#8a6d3b" stroke-width="1.8"/><circle cx="28" cy="23" r="13" fill="#c96a4a" stroke="#6e2f1a" stroke-width="2"/><circle cx="23" cy="22" r="2.1" fill="#241109"/><circle cx="33" cy="22" r="2.1" fill="#241109"/><path d="M23 30 Q28 33 33 30" stroke="#6e2f1a" stroke-width="2" fill="none"/><path d="M25 30.5 L26 34 L28 30.8 L30 34 L31 30.5" fill="#fff" stroke="#6e2f1a" stroke-width="1"/></svg>' }
     ];
     var PHASES = [
-      { zh:"朝・採集時", en:"Morning・gather", ja:"朝・採集のとき", ko:"아침・채집 시간", tint:"rgba(255,190,90,.13)", glow:.55 },
-      { zh:"晝・慢活時", en:"Day・slow hours", ja:"昼・のんびりのとき", ko:"낮・느긋한 시간", tint:"rgba(255,255,220,.05)", glow:.35 },
-      { zh:"昏・炊煙時", en:"Dusk・cooking smoke", ja:"夕・炊煙のとき", ko:"황혼・연기 피는 시간", tint:"rgba(230,110,40,.20)", glow:.8 },
-      { zh:"夜・圍火時", en:"Night・by the fire", ja:"夜・焚き火のとき", ko:"밤・모닥불 시간", tint:"rgba(16,26,54,.42)", glow:1 }
+      { g:"dawn", zh:"朝・採集時", en:"Morning・gather", ja:"朝・採集のとき", ko:"아침・채집 시간", tint:"rgba(255,190,90,.13)", glow:.55 },
+      { g:"sun", zh:"晝・慢活時", en:"Day・slow hours", ja:"昼・のんびりのとき", ko:"낮・느긋한 시간", tint:"rgba(255,255,220,.05)", glow:.35 },
+      { g:"dusk", zh:"昏・炊煙時", en:"Dusk・cooking smoke", ja:"夕・炊煙のとき", ko:"황혼・연기 피는 시간", tint:"rgba(230,110,40,.20)", glow:.8 },
+      { g:"night", zh:"夜・圍火時", en:"Night・by the fire", ja:"夜・焚き火のとき", ko:"밤・모닥불 시간", tint:"rgba(16,26,54,.42)", glow:1 }
     ];
     var PHASE_LEN = 75; /* seconds per phase — calm pacing */
 
     /* ================= i18n (繁中 / English / 日本語 / 한국어) ================= */
     var L = {
-      zh:{ day:"第 {d} 日", jade:"玉", serve:"端上", want:"想食", hearts:"友情", placed:"已放好",
-           craft:"起", cooking:"煮緊…", cooked:"煮好咗！",
+      zh:{ day:"第 {d} 日", info:"玩法", close:"關閉", legend:"圖示", log:"營地日誌", need:"用料",
+           jade:"玉", serve:"端上", want:"想食", hearts:"友情", placed:"已放好",
+           craft:"起", cooking:"煮緊…",
            visiting:"嚟緊坐", away:"未嚟", chatgift:"傾完偈，佢記住咗你。",
            arrived:"嚟咗營火邊。", served:"食得好開心。", left:"揮手走咗，冇嬲。",
            gift:"佢留低 {n} 玉，多謝你嘅招待。", night:"夜深，營火守住成晚。",
            morning:"第 {d} 日朝早 —— 新一日，慢慢嚟。", regrow:"再生中", maxheart:"已經係老朋友",
-           h_bag:"背囊", h_bag_sub:"BAG", h_cook:"營火煮食", h_cook_sub:"COOK AT THE FIRE", cook_note:"煮乜都唔會燶",
+           h_bag:"背囊", h_cook:"營火煮食", cook_note:"煮乜都唔會燶",
            cook_sub:"食譜印幾多料，就用幾多料 —— 煮好端去俾訪客，啱佢心水就多一粒心。", cook_btn:"開火煮",
-           h_visitor:"訪客", h_visitor_sub:"VISITOR",
+           h_visitor:"訪客",
            visitor_empty:"營火燒緊，靈友隨時散步嚟到。整定啲嘢食等佢哋。",
            notyet:"未煮好", gocook:"去煮", chat:"同佢傾偈（初次 +1 心）",
-           h_decor:"佈置營地", h_decor_sub:"DECORATE",
+           h_decor:"佈置營地",
            decor_sub:"暖意 3 起：端上心水菜額外 +1 心。佈置會引嚟唔同嘅靈。", warmth:"暖意",
-           h_roster:"靈友名冊", h_roster_sub:"SPIRIT FRIENDS",
+           h_roster:"靈友名冊",
            roster_sub:"玉降諸靈輪流嚟坐 —— 心滿 5 粒，佢就係你營地嘅老朋友。", loves:"心水：",
            tab_cook:"煮食", tab_visitor:"訪客", tab_decor:"佈置", tab_roster:"名冊",
-           sleep:"☾ 瞓覺・到聽朝", sound_on:"音 ON", sound_off:"音 OFF",
+           sleep:"瞓覺・到聽朝", sound_on:"音 ON", sound_off:"音 OFF",
            foot:"玉降營火 ・ 棲 —— 冇計時追趕，冇失敗；坐低，煮啲嘢，陪啲靈過一日。",
            firelit:"<b>營火</b> 燒起咗 —— 第一日，慢慢嚟。",
            scene_alt:"林間空地的營地：中央營火、左邊帳篷、右下小溪、莓叢與菌環",
@@ -785,23 +809,24 @@
            hint_cancook:"<b>{n}</b> 想食 <b>{r}</b>，料夠，去煮食頁籤開火。",
            hint_gather:"<b>{n}</b> 想食 <b>{r}</b>，去採集點收集材料先。",
            hint_idle:"營火守住營地。煮啲嘢、佈置下，等下一位靈友。" },
-      en:{ day:"Day {d}", jade:"Jade", serve:"Serve", want:"craves", hearts:"Friendship", placed:"Placed",
-           craft:"Build", cooking:"Cooking…", cooked:"Done!",
+      en:{ day:"Day {d}", info:"How to play", close:"Close", legend:"Signs", log:"Camp log", need:"Uses",
+           jade:"Jade", serve:"Serve", want:"craves", hearts:"Friendship", placed:"Placed",
+           craft:"Build", cooking:"Cooking…",
            visiting:"visiting now", away:"not here", chatgift:"You chatted — they will remember you.",
            arrived:"arrived by the fire.", served:"loved it.", left:"waved goodbye, not upset.",
            gift:"They left {n} jade in thanks.", night:"Night falls; the fire keeps watch.",
            morning:"Morning of day {d} — a new day, take it slow.", regrow:"regrowing", maxheart:"Already an old friend",
-           h_bag:"Bag", h_bag_sub:"BAG", h_cook:"Cook at the Fire", h_cook_sub:"COOKING", cook_note:"Nothing ever burns",
+           h_bag:"Bag", h_cook:"Cook at the Fire", cook_note:"Nothing ever burns",
            cook_sub:"Recipes use exactly what's printed — serve a dish to a visitor; a favourite earns more hearts.", cook_btn:"Cook",
-           h_visitor:"Visitor", h_visitor_sub:"VISITOR",
+           h_visitor:"Visitor",
            visitor_empty:"The fire is lit; a spirit may wander in any moment. Have a dish ready.",
            notyet:"not cooked yet", gocook:"Go cook", chat:"Chat (first time +1 ♥)",
-           h_decor:"Decorate", h_decor_sub:"DECORATE",
+           h_decor:"Decorate",
            decor_sub:"Warmth 3+: serving a favourite gives +1 extra heart. Decorations draw different spirits.", warmth:"Warmth",
-           h_roster:"Spirit Friends", h_roster_sub:"ROSTER",
+           h_roster:"Spirit Friends",
            roster_sub:"JadeFall spirits take turns visiting — at 5 hearts they are old friends of your camp.", loves:"Loves: ",
            tab_cook:"Cook", tab_visitor:"Visitor", tab_decor:"Decorate", tab_roster:"Friends",
-           sleep:"☾ Sleep・to morning", sound_on:"Sound ON", sound_off:"Sound OFF",
+           sleep:"Sleep・to morning", sound_on:"Sound ON", sound_off:"Sound OFF",
            foot:"JadeFall Campfire ・ Dwell — no timers chasing you, no failure. Sit down, cook something, spend a day with the spirits.",
            firelit:"<b>The fire</b> is lit — day one, take it slow.",
            scene_alt:"A forest clearing camp: campfire in the centre, tent on the left, a stream at lower right, berry bushes and a mushroom ring",
@@ -810,23 +835,24 @@
            hint_cancook:"<b>{n}</b> craves <b>{r}</b> — you have the ingredients; open the Cook tab.",
            hint_gather:"<b>{n}</b> craves <b>{r}</b> — gather the ingredients first.",
            hint_idle:"The fire keeps the camp. Cook something, decorate a little, wait for the next friend." },
-      ja:{ day:"{d}日目", jade:"玉", serve:"出す", want:"食べたい", hearts:"友情", placed:"設置済み",
-           craft:"作る", cooking:"調理中…", cooked:"できた！",
+      ja:{ day:"{d}日目", info:"遊び方", close:"閉じる", legend:"アイコン", log:"キャンプ日誌", need:"材料",
+           jade:"玉", serve:"出す", want:"食べたい", hearts:"友情", placed:"設置済み",
+           craft:"作る", cooking:"調理中…",
            visiting:"来ている", away:"いない", chatgift:"おしゃべりした。覚えてくれるだろう。",
            arrived:"が焚き火にやって来た。", served:"は大喜びだった。", left:"は手を振って帰った。怒っていない。",
            gift:"お礼に玉を {n} 個置いていった。", night:"夜が更ける。焚き火が一晩中見守る。",
            morning:"{d}日目の朝 —— 新しい一日、ゆっくりと。", regrow:"再生中", maxheart:"もう古い友だち",
-           h_bag:"持ち物", h_bag_sub:"BAG", h_cook:"焚き火料理", h_cook_sub:"COOKING", cook_note:"焦げつくことはない",
+           h_bag:"持ち物", h_cook:"焚き火料理", cook_note:"焦げつくことはない",
            cook_sub:"レシピに書かれた材料だけを使う。料理を客に出すと心が増え、お気に入りならさらに増える。", cook_btn:"火にかける",
-           h_visitor:"お客さん", h_visitor_sub:"VISITOR",
+           h_visitor:"お客さん",
            visitor_empty:"焚き火は燃えている。いつ精霊が散歩に来るか分からない。料理を用意しておこう。",
            notyet:"まだ作っていない", gocook:"作りに行く", chat:"おしゃべり（初回 +1 ♥)",
-           h_decor:"キャンプを飾る", h_decor_sub:"DECORATE",
+           h_decor:"キャンプを飾る",
            decor_sub:"温もり3以上：お気に入りを出すと心がさらに+1。飾りによって来る精霊が変わる。", warmth:"温もり",
-           h_roster:"精霊の友だち名簿", h_roster_sub:"ROSTER",
+           h_roster:"精霊の友だち名簿",
            roster_sub:"玉降の精霊たちが代わる代わる訪れる。心が5つで、キャンプの古い友だちに。", loves:"お気に入り：",
            tab_cook:"料理", tab_visitor:"お客さん", tab_decor:"飾り", tab_roster:"名簿",
-           sleep:"☾ 寝る・朝まで", sound_on:"音 ON", sound_off:"音 OFF",
+           sleep:"寝る・朝まで", sound_on:"音 ON", sound_off:"音 OFF",
            foot:"玉降の焚き火 ・ 棲 — 追いかけるタイマーはなく、失敗もない。座って、何か作って、精霊たちと一日を過ごそう。",
            firelit:"<b>焚き火</b>がついた —— 一日目、ゆっくりいこう。",
            scene_alt:"森の空き地のキャンプ。中央に焚き火、左にテント、右下に小川、ベリーの茂みとキノコの輪",
@@ -835,23 +861,24 @@
            hint_cancook:"<b>{n}</b> は <b>{r}</b> が食べたい。材料はある、料理タブで作ろう。",
            hint_gather:"<b>{n}</b> は <b>{r}</b> が食べたい。まず材料を集めよう。",
            hint_idle:"焚き火がキャンプを守る。何か作って、飾って、次の友だちを待とう。" },
-      ko:{ day:"{d}일째", jade:"옥", serve:"내기", want:"먹고 싶어", hearts:"우정", placed:"설치 완료",
-           craft:"만들기", cooking:"조리 중…", cooked:"완성!",
+      ko:{ day:"{d}일째", info:"놀이 방법", close:"닫기", legend:"아이콘", log:"캠프 일지", need:"재료",
+           jade:"옥", serve:"내기", want:"먹고 싶어", hearts:"우정", placed:"설치 완료",
+           craft:"만들기", cooking:"조리 중…",
            visiting:"와 있음", away:"없음", chatgift:"이야기를 나눴다. 기억해 줄 것이다.",
            arrived:"이(가) 모닥불에 왔다.", served:"이(가) 아주 좋아했다.", left:"이(가) 손을 흔들며 돌아갔다. 화내지 않았다.",
            gift:"고마움의 표시로 옥 {n}개를 남겼다.", night:"밤이 깊어진다. 모닥불이 밤새 지킨다.",
            morning:"{d}일째 아침 — 새로운 하루, 천천히.", regrow:"재생 중", maxheart:"이미 오랜 친구",
-           h_bag:"가방", h_bag_sub:"BAG", h_cook:"모닥불 요리", h_cook_sub:"COOKING", cook_note:"절대 타지 않아",
+           h_bag:"가방", h_cook:"모닥불 요리", cook_note:"절대 타지 않아",
            cook_sub:"레시피에 적힌 재료만 사용한다. 요리를 내면 마음이 늘고, 좋아하는 음식이면 더 늘어난다.", cook_btn:"조리하기",
-           h_visitor:"손님", h_visitor_sub:"VISITOR",
+           h_visitor:"손님",
            visitor_empty:"모닥불이 타고 있다. 정령이 언제든 산책 삼아 들를 수 있으니 요리를 준비해 두자.",
            notyet:"아직 만들지 않음", gocook:"만들러 가기", chat:"이야기하기 (처음 +1 ♥)",
-           h_decor:"캠프 꾸미기", h_decor_sub:"DECORATE",
+           h_decor:"캠프 꾸미기",
            decor_sub:"따뜻함 3 이상: 좋아하는 요리를 내면 마음 +1 추가. 장식마다 찾아오는 정령이 다르다.", warmth:"따뜻함",
-           h_roster:"정령 친구 명부", h_roster_sub:"ROSTER",
+           h_roster:"정령 친구 명부",
            roster_sub:"옥강의 정령들이 번갈아 찾아온다. 마음 5개면 캠프의 오랜 친구.", loves:"좋아하는 것: ",
            tab_cook:"요리", tab_visitor:"손님", tab_decor:"꾸미기", tab_roster:"명부",
-           sleep:"☾ 자기・아침까지", sound_on:"소리 ON", sound_off:"소리 OFF",
+           sleep:"자기・아침까지", sound_on:"소리 ON", sound_off:"소리 OFF",
            foot:"옥강 모닥불 ・ 깃들기 — 쫓는 타이머도, 실패도 없다. 앉아서 뭔가 만들고 정령들과 하루를 보내자.",
            firelit:"<b>모닥불</b>이 켜졌다 — 첫날, 천천히 가자.",
            scene_alt:"숲 빈터의 캠프. 중앙에 모닥불, 왼쪽에 텐트, 오른쪽 아래에 시내, 베리 덤불과 버섯 고리",
@@ -992,19 +1019,28 @@
     function warmth(){ var w=0; DECORS.forEach(function(d){ if (S.placed[d.id]) w+=d.warm; }); return w; }
     function canAfford(cost){ for (var k in cost) if ((S.bag[k]||0) < cost[k]) return false; return true; }
     function payCost(cost){ for (var k in cost) S.bag[k]-=cost[k]; }
-    function needsHtml(needs){
+    /* ================= signs (icon law, conv-1771) =================
+       Surfaces show a sign + a number. The word is the accessible name and is printed in the detail sheets.
+       gl(id, word): the shared glyph; if the lib is down or older than the id, the word itself, never a blank. */
+    var DG = window.DawnGlyph || null;
+    if (!DG) console.error("Emberhaven: shared Dawn Glyph Lib did not load, words shown instead");
+    function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+    function plain(html){ return String(html).replace(/<[^>]+>/g, ""); }
+    function gl(id, word, cls){
+      if (!DG || !DG.has(id)) return "<span>"+esc(word)+"</span>";
+      DG.mountSprite([id]);
+      return DG.use(id, { cls:cls||"" });
+    }
+    function ingGl(k){ return gl(ING[k].g, ING[k][S.lang], "i-"+k); }
+    function dishGl(r){ return gl(r.g, nm(r)); }
+    function setSign(el, html, name){ el.innerHTML=html; el.setAttribute("aria-label", name); }
+    function needsText(needs){ return Object.keys(needs).map(function(k){ return ING[k][S.lang]+" "+(S.bag[k]||0)+"/"+needs[k]; }).join(" ・ "); }
+    function needsHtml(needs, words){
       return Object.keys(needs).map(function(k){
         var have=S.bag[k]||0, ok=have>=needs[k];
-        return '<span class="need '+(ok?"ok":"lack")+'">'+ING[k][S.lang]+" "+have+"/"+needs[k]+"</span>";
+        return '<span class="need '+(ok?"ok":"lack")+'">'+ingGl(k)+(words ? "<span>"+ING[k][S.lang]+"</span>" : "")+"<span>"+have+"/"+needs[k]+"</span></span>";
       }).join("");
     }
-    function costHtml(cost){
-      return Object.keys(cost).map(function(k){
-        var have=S.bag[k]||0, ok=have>=cost[k];
-        return '<span class="need '+(ok?"ok":"lack")+'">'+ING[k][S.lang]+" "+have+"/"+cost[k]+"</span>";
-      }).join("");
-    }
-
     /* ================= sound (WebAudio, gentle) ================= */
     var AC=null;
     function tone(f, dur, type, gain, when){
@@ -1026,67 +1062,109 @@
     function sfxPlace(){ tone(220,.15,"square",.05); tone(330,.25,"triangle",.06,.1); }
 
     /* ================= fx pops ================= */
-    function pop(x, y, text, cls, size){
+    function pop(x, y, html, cls, size){ /* sign + number only */
       var el=document.createElement("div");
-      el.className="pop "+(cls||""); el.textContent=text;
+      el.className="pop "+(cls||""); el.innerHTML=html; el.setAttribute("aria-hidden","true");
       el.style.left=x+"%"; el.style.top=y+"%"; el.style.fontSize=(size||26)+"px";
       $("poplayer").appendChild(el);
       setTimeout(function(){ el.remove(); }, 1200);
     }
     var toastTimer=null;
-    function toast(msg){
-      var el=$("toast"); el.textContent=msg; el.classList.add("show");
+    function toast(signs, words){
+      var el=$("toast"); el.innerHTML=signs+'<span class="sr">'+esc(words)+"</span>"; el.classList.add("show");
       clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); }, 3400);
     }
     function logLine(html){
       S.log.unshift(html); if (S.log.length>5) S.log.pop();
-      $("log").innerHTML = S.log.map(function(x){ return "<li>"+x+"</li>"; }).join("");
+      renderLog();
     }
+    function renderLog(){ $("log").innerHTML = S.log.map(function(x){ return "<li>"+x+"</li>"; }).join(""); }
+
+    /* ================= detail sheets ================= */
+    function openSheet(id){ var d=$(id); if (!d.open) d.showModal(); d.scrollTop=0; }
+    function showDetail(title, html){ $("detail-h").textContent=title; $("detail-body").innerHTML=html; openSheet("detail"); }
+    function detailRecipe(id){
+      var r=recipe(id);
+      showDetail(nm(r), '<div class="art">'+dishGl(r)+"</div><p>"+nm(r.line)+"</p><p>"+nm(r.fx)+'</p><div class="needs" aria-label="'+t("need")+'">'+needsHtml(r.needs, true)+"</div>");
+    }
+    function detailDecor(id){
+      var d=null; DECORS.forEach(function(x){ if (x.id===id) d=x; });
+      showDetail(nm(d), '<div class="art">'+d.svg+"</div><p>"+nm(d.line)+"</p><p>"+t("warmth")+" +"+d.warm+(S.placed[id] ? " ・ "+t("placed") : "")+"</p>"
+        +(S.placed[id] ? "" : '<div class="needs">'+needsHtml(d.cost, true)+"</div>"));
+    }
+    function detailSpirit(id){
+      var s=spirit(id), here=S.visitor && S.visitor.id===id, f=recipe(s.fav);
+      showDetail(nm(s), '<div class="art">'+s.svg+"</div><p>"+nm(s.line)+"</p><p>"+t("hearts")+" "+heartsHtml(id)+" "+(S.hearts[id]>=5 ? t("maxheart") : (S.hearts[id]||0)+"/5")+"</p>"
+        +"<p>"+t("loves")+dishGl(f)+" "+nm(f)+"</p>"
+        +(here ? "<p>"+t("want")+" "+dishGl(recipe(S.visitor.want))+" "+nm(recipe(S.visitor.want))+"</p>" : "")
+        +"<p>"+(here ? t("visiting") : t("away"))+"</p>");
+    }
+    function renderInfo(){
+      $("info-day").textContent = t("day").replace("{d}", S.day)+" ・ "+nm(PHASES[S.phase]);
+      $("info-now").innerHTML = hintNow().text;
+      var li=function(sign, word){ return "<li>"+sign+"<span>"+esc(word)+"</span></li>"; };
+      $("legend").innerHTML = Object.keys(ING).map(function(k){ return li(ingGl(k), ING[k][S.lang]); }).join("")
+        + RECIPES.map(function(r){ return li(dishGl(r), nm(r)); }).join("")
+        + PHASES.map(function(p){ return li(gl(p.g, nm(p)), nm(p)); }).join("")
+        + [["cook","cook_btn"],["serve","serve"],["chat","chat"],["build","craft"],["warmth","warmth"],["sleep","sleep"],["time","regrow"]].map(function(x){ return li(gl(x[0], t(x[1])), t(x[1])); }).join("")
+        + li('<span class="hearts" aria-hidden="true">♥</span>', t("hearts"));
+    }
+    function openInfo(){ renderInfo(); openSheet("info"); }
 
     /* ================= render: status ================= */
     function setPillNum(el, val, fmt){
       if (!el) return;
       var cur=parseInt(el.getAttribute("data-v")||"0",10);
       el.setAttribute("data-v", val);
-      if (cur===val){ el.textContent=fmt(val); return; }
+      if (cur===val){ el.innerHTML=fmt(val); return; }
       el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
-      if (el.getAttribute("data-anim")){ el.textContent=fmt(val); return; }
+      if (el.getAttribute("data-anim")){ el.innerHTML=fmt(val); return; }
       el.setAttribute("data-anim","1");
       var start=null;
       function step(ts){
         if (!start) start=ts;
         var p=Math.min(1,(ts-start)/550);
-        el.textContent=fmt(Math.round(cur+(val-cur)*p));
+        el.innerHTML=fmt(Math.round(cur+(val-cur)*p));
         if (p<1) requestAnimationFrame(step); else el.removeAttribute("data-anim");
       }
       requestAnimationFrame(step);
     }
     function renderStatus(){
-      $("st-day").textContent = t("day").replace("{d}", S.day);
-      $("st-phase").innerHTML = '<span class="dot"></span>'+nm(PHASES[S.phase]);
-      setPillNum($("st-jade"), S.bag.jade||0, function(v){ return t("jade")+" "+v; });
+      var ph=PHASES[S.phase], dayName=t("day").replace("{d}", S.day)+" ・ "+nm(ph);
+      if ($("st-day").getAttribute("aria-label")!==dayName) setSign($("st-day"), gl(ph.g, nm(ph))+"<span>"+S.day+"</span>", dayName);
+      setPillNum($("st-jade"), S.bag.jade||0, function(v){ return gl("jade", t("jade"))+"<span>"+v+"</span>"; });
       setPillNum($("st-hearts"), S.totalHearts, function(v){ return "♥ "+v; });
+      $("st-jade").setAttribute("aria-label", t("jade")+" "+(S.bag.jade||0));
+      $("st-hearts").setAttribute("aria-label", t("hearts")+" "+S.totalHearts);
       var pct = ((S.phase + S.phaseT/PHASE_LEN)/4)*100;
       $("dayfill").style.width = pct+"%";
-      var ph=PHASES[S.phase];
       $("tint").style.background = ph.tint;
       $("fireglow").style.opacity = ph.glow;
       $("flames").style.opacity = 0.5 + ph.glow*0.55;
-      $("warm-pill").textContent = t("warmth")+" "+warmth();
+      setSign($("warm-pill"), gl("warmth", t("warmth"))+"<span>"+warmth()+"</span>", t("warmth")+" "+warmth());
       $("flylayer").className = S.phase>=2 ? "on" : "";
     }
 
     /* ================= static texts + tabs ================= */
+    var TABS=[["cook","cook"],["visitor","tribe-yokai"],["decor","decorate"],["roster","album"]];
     function renderStatic(){
       if (LOCK) LOCK.relabel();
       document.documentElement.lang = DOC_LANG[S.lang];
-      var map = { "bag-h":"h_bag", "bag-en":"h_bag_sub", "cook-h":"h_cook", "cook-en":"h_cook_sub",
-        "cook-note":"cook_note", "cook-sub":"cook_sub", "visitor-h":"h_visitor", "visitor-en":"h_visitor_sub",
-        "decor-h":"h_decor", "decor-en":"h_decor_sub", "decor-sub":"decor_sub",
-        "roster-h":"h_roster", "roster-en":"h_roster_sub", "roster-sub":"roster_sub",
-        "tab-cook-t":"tab_cook", "tab-visitor-t":"tab_visitor", "tab-decor-t":"tab_decor", "tab-roster-t":"tab_roster",
-        "foot":"foot", "btn-sleep":"sleep" };
-      for (var id in map){ var el=$(id); if (el) el.textContent = t(map[id]); }
+      var map = { "cook-h":"tab_cook", "visitor-h":"tab_visitor", "decor-h":"tab_decor", "roster-h":"tab_roster",
+        "info-h":"info", "cook-note":"cook_note", "cook-sub":"cook_sub", "decor-sub":"decor_sub", "roster-sub":"roster_sub", "foot":"foot" };
+      for (var id in map) $(id).textContent = t(map[id]);
+      [["info-cook-h","cook","h_cook"],["info-decor-h","decorate","h_decor"],["info-roster-h","album","h_roster"],["info-legend-h","info","legend"],["info-log-h","campfire","log"]].forEach(function(x){
+        $(x[0]).innerHTML = gl(x[1], "")+"<span>"+t(x[2])+"</span>";
+      });
+      TABS.forEach(function(x){
+        var b=$("tab-"+x[0]), keep=b.querySelector(".tabbadge");
+        setSign(b, gl(x[1], t("tab_"+x[0])), t("tab_"+x[0]));
+        if (keep) b.appendChild(keep);
+      });
+      setSign($("btn-sleep"), gl("sleep", t("sleep")), t("sleep"));
+      setSign($("btn-info"), gl("info", t("info")), t("info"));
+      $("bag").setAttribute("aria-label", t("h_bag"));
+      Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){ setSign(b, gl("close", t("close")), t("close")); });
       var bgEl=document.querySelector(".scene .bg");
       if (bgEl) bgEl.setAttribute("aria-label", t("scene_alt"));
       $("btn-sound").textContent = S.sound ? t("sound_on") : t("sound_off");
@@ -1095,6 +1173,7 @@
       });
       Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
         b.classList.toggle("on", b.getAttribute("data-tab")===S.tab);
+        b.setAttribute("aria-selected", String(b.getAttribute("data-tab")===S.tab));
       });
       Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p){
         p.classList.toggle("on", p.id==="panel-"+S.tab);
@@ -1106,13 +1185,14 @@
 
     /* ================= render: bag ================= */
     function renderBag(){
-      var html = Object.keys(ING).map(function(k){
+      /* jade has its own pill in the top bar: one place per number */
+      var html = Object.keys(ING).filter(function(k){ return k!=="jade"; }).map(function(k){
         var v=S.bag[k]||0;
-        return '<span class="pill'+(v===0?" zero":"")+'"><span class="dot" style="background:'+ING[k].c+'"></span>'+ING[k][S.lang]+" "+v+"</span>";
+        return '<span class="pill'+(v===0?" zero":"")+'" role="img" aria-label="'+ING[k][S.lang]+" "+v+'">'+ingGl(k)+"<span>"+v+"</span></span>";
       }).join("");
       RECIPES.forEach(function(r){
         var v=S.dishes[r.id]||0;
-        if (v>0) html += '<span class="pill dish'+(S.justCooked===r.id?" newdish":"")+'">'+nm(r)+" ×"+v+"</span>";
+        if (v>0) html += '<span class="pill dish'+(S.justCooked===r.id?" newdish":"")+'" role="img" aria-label="'+nm(r)+" ×"+v+'">'+dishGl(r)+"<span>"+v+"</span></span>";
       });
       $("bag").innerHTML = html;
     }
@@ -1121,9 +1201,9 @@
     function renderHotspots(){
       $("hotlayer").innerHTML = NODES.map(function(n){
         var cd=S.nodeCd[n.id], ready=cd<=0;
-        return '<button type="button" class="hotspot '+(ready?"ready":"cooling")+'" data-node="'+n.id+'" style="left:'+n.x+'%;top:'+n.y+'%;'+(n.tagUp?"flex-direction:column-reverse":"")+'" aria-label="'+nm(n)+'">'
-          +'<span class="ring"><span class="px" style="font-size:15px;white-space:nowrap;color:#fff7da;text-shadow:1px 1px 0 rgba(0,0,0,.6)">'+ING[n.ing][S.lang]+"</span></span>"
-          +'<span class="tag">'+nm(n)+(ready ? " +"+n.n : ' <span class="cd">'+t("regrow")+" "+Math.ceil(cd)+"s</span>")+"</span></button>";
+        return '<button type="button" class="hotspot '+(ready?"ready":"cooling")+'" data-node="'+n.id+'" style="left:'+n.x+'%;top:'+n.y+'%" aria-label="'+nm(n)+" "+(ready ? "+"+n.n : t("regrow")+" "+Math.ceil(cd)+"s")+'">'
+          +'<span class="ring">'+gl(ING[n.ing].g, ING[n.ing][S.lang])+"</span>"
+          +'<span class="tag">'+(ready ? "+"+n.n : Math.ceil(cd)+"s")+"</span></button>";
       }).join("");
       Array.prototype.forEach.call(document.querySelectorAll("[data-node]"), function(b){
         b.addEventListener("click", function(){ gather(b.getAttribute("data-node")); });
@@ -1165,8 +1245,7 @@
       S.flags.gathered++;
       S.bag[n.ing]=(S.bag[n.ing]||0)+n.n;
       spawnGatherFX(n);
-      pop(n.x, n.y-6, n.pop, "gain-pop", 24);
-      pop(n.x, n.y+4, "+"+n.n+" "+ING[n.ing][S.lang], "", 17);
+      pop(n.x, n.y-4, "+"+n.n+gl(ING[n.ing].g, ING[n.ing][S.lang]), "gain-pop", 24);
       sfxGather(n.sfx);
       renderAll();
     }
@@ -1175,11 +1254,9 @@
     function renderRecipes(){
       $("recipes").innerHTML = RECIPES.map(function(r){
         var ok=canAfford(r.needs);
-        return '<div class="recipe"><div class="top"><span class="name">'+nm(r)+'</span>'
-          +'<span class="pill bronze fx">'+nm(r.fx)+'</span></div>'
-          +'<p class="line">'+nm(r.line)+'</p>'
-          +'<div class="row">'+needsHtml(r.needs)
-          +'<button type="button" class="cookbtn" data-cook="'+r.id+'" '+(ok?"":"disabled")+'>'+(r.act ? nm(r.act) : t("cook_btn"))+'</button></div></div>';
+        return '<div class="recipe"><button type="button" class="more" aria-haspopup="dialog" data-recipe="'+r.id+'" aria-label="'+nm(r)+" ・ "+needsText(r.needs)+'">'
+          +'<span class="art">'+dishGl(r)+'</span><span class="needs">'+needsHtml(r.needs)+"</span></button>"
+          +'<button type="button" class="cookbtn" data-cook="'+r.id+'" aria-label="'+(r.act ? nm(r.act) : t("cook_btn"))+" ・ "+nm(r)+'" '+(ok?"":"disabled")+">"+gl("cook", t("cook_btn"))+"</button></div>";
       }).join("");
       Array.prototype.forEach.call(document.querySelectorAll("[data-cook]"), function(b){
         b.addEventListener("click", function(){ cook(b.getAttribute("data-cook"), b); });
@@ -1205,18 +1282,15 @@
     function cook(id, btn){
       var r=recipe(id); if (!r || !canAfford(r.needs)) return;
       payCost(r.needs);
-      btn.disabled=true; btn.textContent=t("cooking");
-      pop(50, 44, r.pop || "ジューッ", "", 30);
+      btn.disabled=true; btn.classList.add("busy"); btn.setAttribute("aria-label", t("cooking"));
       steamPuffs();
-      setTimeout(function(){ pop(46, 36, "〜", "gain-pop", 17); }, 260);
-      setTimeout(function(){ pop(54, 33, "〜", "gain-pop", 15); }, 430);
       sfxCook();
       renderBag(); renderStatus();
       setTimeout(function(){
         S.dishes[id]=(S.dishes[id]||0)+1;
         S.today.dishes++; S.flags.cooked++; S.justCooked=id;
         setTimeout(function(){ S.justCooked=null; }, 1000);
-        pop(50, 40, t("cooked"), "gain-pop", 22);
+        pop(50, 40, "+1"+dishGl(r), "gain-pop", 26);
         renderAll();
       }, 900);
     }
@@ -1224,12 +1298,12 @@
     /* ================= render: decors ================= */
     function renderDecors(){
       $("decors").innerHTML = DECORS.map(function(d){
-        if (S.placed[d.id])
-          return '<div class="recipe"><div class="top"><span class="name">'+nm(d)+'</span><span class="pill jade fx">'+t("placed")+'</span></div><p class="line">'+nm(d.line)+'</p></div>';
-        var ok=canAfford(d.cost);
-        return '<div class="recipe"><div class="top"><span class="name">'+nm(d)+'</span><span class="pill fx">+'+d.warm+' '+t("warmth")+'</span></div>'
-          +'<p class="line">'+nm(d.line)+'</p><div class="row">'+costHtml(d.cost)
-          +'<button type="button" class="craftbtn" data-craft="'+d.id+'" '+(ok?"":"disabled")+'>'+t("craft")+'</button></div></div>';
+        var done=S.placed[d.id], ok=!done && canAfford(d.cost);
+        return '<div class="recipe"><button type="button" class="more" aria-haspopup="dialog" data-decor="'+d.id+'" aria-label="'+nm(d)+" ・ "+t("warmth")+" +"+d.warm+" ・ "+(done ? t("placed") : needsText(d.cost))+'">'
+          +'<span class="art">'+d.svg+'<span class="badge">'+gl("warmth", t("warmth"))+"+"+d.warm+"</span></span>"
+          +(done ? "" : '<span class="needs">'+needsHtml(d.cost)+"</span>")+"</button>"
+          +(done ? '<span class="pill jade">'+gl("check", t("placed"))+"</span>"
+                 : '<button type="button" class="craftbtn" data-craft="'+d.id+'" aria-label="'+t("craft")+" ・ "+nm(d)+'" '+(ok?"":"disabled")+">"+gl("build", t("craft"))+"</button>")+"</div>";
       }).join("");
       Array.prototype.forEach.call(document.querySelectorAll("[data-craft]"), function(b){
         b.addEventListener("click", function(){ craft(b.getAttribute("data-craft")); });
@@ -1243,19 +1317,20 @@
       if (!d || S.placed[id] || !canAfford(d.cost)) return;
       payCost(d.cost); S.placed[id]=true; S.justPlaced=id; S.flags.crafted++;
       setTimeout(function(){ S.justPlaced=null; }, 800);
-      pop(d.x, d.y-8, "トンッ", "gain-pop", 24);
+      pop(d.x, d.y-8, "+"+d.warm+gl("warmth", t("warmth")), "gain-pop", 24);
       sfxPlace();
-      toast(nm(d)+" — "+t("placed"));
+      toast(gl("decorate", nm(d))+gl("check", t("placed")), nm(d)+" — "+t("placed"));
       renderAll();
     }
 
     /* ================= reward ceremony ================= */
     var cerTimer=null;
+    /* title and items: { sign: markup shown, text: words read out and logged } */
     function showCeremony(title, items, onDone){
       var box=$("ceremony");
-      $("cer-title").textContent=title;
+      $("cer-title").innerHTML=title.sign+'<span class="sr">'+esc(title.text)+"</span>";
       $("cer-items").innerHTML = items.map(function(it, i){
-        return '<div class="cer-item'+(it.finale?" finale":"")+'" style="animation-delay:'+(0.15+i*0.3)+'s">'+it.text+"</div>";
+        return '<div class="cer-item'+(it.finale?" finale":"")+'" style="animation-delay:'+(0.15+i*0.3)+'s"><span aria-hidden="true">'+it.sign+'</span><span class="sr">'+esc(it.text)+"</span></div>";
       }).join("");
       box.hidden=false;
       [523,659,784,1046].forEach(function(f,i){ tone(f,.32,"sine",.04,i*0.1); });
@@ -1268,18 +1343,18 @@
        play surface; the harvest goes to the log (名冊 panel) instead. */
     function endDayCeremony(asked){
       var T=S.today, items=[];
-      if (T.dishes>0) items.push({ text: tc("dishes").replace("{n}", T.dishes) });
-      if (T.served>0) items.push({ text: tc("served").replace("{n}", T.served) });
-      if (T.hearts>0) items.push({ text: tc("hearts").replace("{n}", T.hearts) });
-      if (T.jade>0) items.push({ text: tc("jade").replace("{n}", T.jade) });
-      if (T.fiveId) items.push({ text: tc("five").replace("{n}", nm(spirit(T.fiveId))), finale:true });
+      if (T.dishes>0) items.push({ sign: gl("cook", "")+" "+T.dishes, text: tc("dishes").replace("{n}", T.dishes) });
+      if (T.served>0) items.push({ sign: gl("serve", "")+" "+T.served, text: tc("served").replace("{n}", T.served) });
+      if (T.hearts>0) items.push({ sign: "♥ +"+T.hearts, text: tc("hearts").replace("{n}", T.hearts) });
+      if (T.jade>0) items.push({ sign: gl("jade", t("jade"))+" +"+T.jade, text: tc("jade").replace("{n}", T.jade) });
+      if (T.fiveId) items.push({ sign: spirit(T.fiveId).svg+" ♥ 5", text: tc("five").replace("{n}", nm(spirit(T.fiveId))), finale:true });
       else if (items.length) items[items.length-1].finale=true;
-      if (!items.length) items.push({ text: tc("rest"), finale:true });
+      if (!items.length) items.push({ sign: gl("campfire", tc("rest")), text: tc("rest"), finale:true });
       var title=tc("day").replace("{d}", S.day);
       S.today={ dishes:0, served:0, hearts:0, jade:0, fiveId:null };
       if (asked){
         lockRound("roundEnd");
-        showCeremony(title, items, function(){ lockRound("roundStart"); });
+        showCeremony({ sign: gl("sun", "")+" "+S.day, text:title }, items, function(){ lockRound("roundStart"); });
       } else {
         logLine("<b>"+title+"</b> "+items.map(function(it){ return it.text; }).join(" ・ "));
         lockRound("roundStart");
@@ -1305,7 +1380,7 @@
       var want = wantFav ? s.fav : RECIPES[Math.floor(Math.random()*RECIPES.length)].id;
       S.visitor = { id:s.id, want:want, served:false, x: 26+Math.random()*6, y: 63+Math.random()*4 };
       logLine("<b>"+nm(s)+"</b> "+t("arrived"));
-      pop(S.visitor.x, S.visitor.y-14, s.kana, "", 20);
+      pop(S.visitor.x, S.visitor.y-14, gl("tribe-yokai", nm(s)), "", 24);
       tone(880,.25,"sine",.05); tone(1108,.35,"sine",.05,.12);
       renderVisitor(); renderRoster(); renderSpiritLayer();
       saveGame();
@@ -1314,49 +1389,43 @@
       var layer=$("spiritlayer");
       if (!S.visitor){ layer.innerHTML=""; return; }
       var s=spirit(S.visitor.id), r=recipe(S.visitor.want);
-      layer.innerHTML = '<button type="button" class="spirit" id="spirit-btn" style="left:'+S.visitor.x+'%;top:'+S.visitor.y+'%" aria-label="'+nm(s)+'">'
-        +'<span class="want">'+t("want")+" <b>"+nm(r)+"</b></span>"
+      layer.innerHTML = '<button type="button" class="spirit" id="spirit-btn" style="left:'+S.visitor.x+'%;top:'+S.visitor.y+'%" aria-label="'+nm(s)+" ・ "+t("want")+" "+nm(r)+'">'
+        +'<span class="want">'+dishGl(r)+"</span>"
         +'<span class="bob">'+s.svg+"</span></button>";
       $("spirit-btn").addEventListener("click", function(){
         switchTab("visitor");
-        pop(S.visitor.x, S.visitor.y-16, "こんにちは", "", 18);
+        pop(S.visitor.x, S.visitor.y-16, gl("chat", ""), "", 24);
         tone(740,.2,"sine",.05);
       });
     }
     function heartsHtml(id){
       var h=S.hearts[id]||0, out="";
       for (var i=0;i<5;i++) out += '<span class="'+(i<h?"":"off")+'">♥</span>';
-      return '<span class="hearts">'+out+"</span>";
+      return '<span class="hearts" role="img" aria-label="'+t("hearts")+" "+h+'/5">'+out+"</span>";
     }
     function renderVisitor(){
       var body=$("visitor-body");
       $("visitor-badge").hidden = !S.visitor;
       if (!S.visitor){
-        body.innerHTML = '<p class="sub" style="margin:0">'+t("visitor_empty")+"</p>";
+        body.innerHTML = '<div class="alone" role="img" aria-label="'+t("visitor_empty")+'">'+gl("tribe-yokai", t("visitor_empty"))+gl("time", "")+"</div>";
         return;
       }
       var s=spirit(S.visitor.id), r=recipe(S.visitor.want);
       var haveDish=(S.dishes[S.visitor.want]||0)>0;
       var gain = 2 + (warmth()>=3 ? 1 : 0);
       body.innerHTML =
-        '<div style="display:flex;gap:12px;align-items:center">'
-        +'<div style="flex:none">'+s.svg+"</div>"
-        +'<div><div class="serif" style="font-weight:900;font-size:19px">'+nm(s)+' <span class="px" style="font-size:12px;color:var(--ink2)">'+s.kana+'</span></div>'
-        +'<div style="margin-top:3px">'+heartsHtml(s.id)+' <span class="px" style="font-size:12px;color:var(--ink2)">'+(S.hearts[s.id]>=5 ? t("maxheart") : t("hearts")+" "+(S.hearts[s.id]||0)+"/5")+"</span></div>"
-        +'<p class="sub" style="margin:5px 0 0">'+nm(s.line)+"</p></div></div>"
-        +'<div class="row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:11px">'
-        +'<span class="need ok">'+t("want")+"："+nm(r)+'</span>'
+        '<div class="guest"><button type="button" class="more" aria-haspopup="dialog" data-spirit="'+s.id+'" aria-label="'+nm(s)+" ・ "+t("hearts")+" "+(S.hearts[s.id]||0)+"/5 ・ "+t("want")+" "+nm(r)+'">'
+        +s.svg+heartsHtml(s.id)+'<span class="want">'+dishGl(r)+"</span></button>"
+        +(!S.chatted[s.id] ? '<button type="button" class="servebtn chatbtn" id="btn-chat" aria-label="'+t("chat")+'">'+gl("chat", t("chat"))+"<span>♥+1</span></button>" : "")
         +(haveDish
-          ? '<button type="button" class="servebtn" id="btn-serve">'+t("serve")+" ♥+"+gain+'</button>'
-          : '<span class="need lack">'+t("notyet")+'</span>'
-            +'<button type="button" class="servebtn" id="btn-goto-cook" style="background:var(--bronze);box-shadow:0 3px 0 var(--bronze-deep)">'+t("gocook")+'</button>')
-        +"</div>"
-        +(!S.chatted[s.id] ? '<p class="sub" style="margin:9px 0 0"><button type="button" class="iconbtn" id="btn-chat" style="min-height:2.4rem">'+t("chat")+'</button></p>' : "");
+          ? '<button type="button" class="servebtn" id="btn-serve" aria-label="'+t("serve")+" ・ "+nm(r)+" ♥+"+gain+'">'+gl("serve", t("serve"))+"<span>♥+"+gain+"</span></button>"
+          : '<button type="button" class="servebtn" id="btn-goto-cook" aria-label="'+t("notyet")+" ・ "+t("gocook")+'" style="background:var(--bronze);box-shadow:0 3px 0 var(--bronze-deep)">'+gl("cook", t("gocook"))+"</button>")
+        +"</div>";
       var sv=$("btn-serve"); if (sv) sv.addEventListener("click", serve);
       var gc=$("btn-goto-cook"); if (gc) gc.addEventListener("click", function(){ switchTab("cook"); });
       var ch=$("btn-chat"); if (ch) ch.addEventListener("click", function(){
         S.chatted[s.id]=true; addHearts(s, 1, S.visitor.x, S.visitor.y);
-        toast(t("chatgift")); renderAll();
+        toast(gl("chat", "")+gl("check", ""), t("chatgift")); renderAll();
       });
     }
     function addHearts(s, n, x, y){
@@ -1382,7 +1451,7 @@
       S.dishes[S.visitor.want]--;
       S.flags.served++;
       var gain = 2 + (warmth()>=3 ? 1 : 0);
-      pop(S.visitor.x, S.visitor.y-8, "モグモグ", "heart-pop", 24);
+      pop(S.visitor.x, S.visitor.y-8, dishGl(recipe(S.visitor.want)), "heart-pop", 26);
       addHearts(s, gain, S.visitor.x, S.visitor.y);
       logLine("<b>"+nm(s)+"</b> "+t("served"));
       var gift = 1 + Math.floor(Math.random()*2) + (S.hearts[s.id]>=5 ? 1 : 0);
@@ -1402,11 +1471,11 @@
       setTimeout(function(){
         S.bag.jade=(S.bag.jade||0)+gift;
         S.today.jade+=gift;
-        pop(vx, vy-10, "+"+gift+" "+t("jade"), "gain-pop", 20);
+        pop(vx, vy-10, "+"+gift+gl("jade", t("jade")), "gain-pop", 20);
         logLine(t("gift").replace("{n}", gift));
-        showCeremony(tc("thanks").replace("{n}", nm(s)), [
-          { text:"♥ +"+gain },
-          { text: tc("jade").replace("{n}", gift), finale:true }
+        showCeremony({ sign: s.svg, text: tc("thanks").replace("{n}", nm(s)) }, [
+          { sign:"♥ +"+gain, text: tc("hearts").replace("{n}", gain) },
+          { sign: gl("jade", t("jade"))+" +"+gift, text: tc("jade").replace("{n}", gift), finale:true }
         ]);
         S.visitor=null; S.nextVisitIn=20+Math.random()*20;
         renderAll();
@@ -1424,10 +1493,11 @@
     function renderRoster(){
       $("roster").innerHTML = SPIRITS.map(function(s){
         var here = S.visitor && S.visitor.id===s.id;
-        return '<div class="mate'+(here?" here":"")+'">'+s.svg
-          +'<div class="nm">'+nm(s)+'</div>'
-          +'<div>'+heartsHtml(s.id)+"</div>"
-          +'<div class="fav">'+t("loves")+nm(recipe(s.fav))+"<br>"+(here ? t("visiting") : t("away"))+"</div></div>";
+        var fav=recipe(s.fav);
+        return '<button type="button" class="mate'+(here?" here":"")+'" aria-haspopup="dialog" data-spirit="'+s.id+'" aria-label="'+nm(s)+" ・ "+t("hearts")+" "+(S.hearts[s.id]||0)+"/5 ・ "+t("loves")+nm(fav)+" ・ "+(here ? t("visiting") : t("away"))+'">'+s.svg
+          +"<div>"+heartsHtml(s.id)+"</div>"
+          +'<div class="fav">'+dishGl(fav)+"</div>"
+          +(here ? '<span class="at">'+gl("campfire", t("visiting"))+"</span>" : "")+"</button>";
       }).join("");
     }
 
@@ -1437,7 +1507,7 @@
       var F=S.flags;
       var done=[F.gathered>0, F.cooked>0, F.served>0, F.crafted>0, F.slept>0];
       while (S.tut<5 && done[S.tut]) S.tut++;
-      if (S.tut>=5){ S.tutDone=true; toast(tutl("clear")); }
+      if (S.tut>=5){ S.tutDone=true; toast(gl("campfire", "")+gl("check", ""), tutl("clear")); }
     }
     function teachOn(el){ if (el) el.classList.add("teach"); }
     function applyTeach(){
@@ -1472,30 +1542,27 @@
     }
 
     /* ================= hint ================= */
-    function renderHint(){
-      var h=$("hint");
+    /* what to do next: signs on the scene, the full sentence as the accessible name and in the how-to sheet */
+    function hintNow(){
+      var v=S.visitor, r=v && recipe(v.want), step="", text, signs;
+      function missing(){ return Object.keys(r.needs).filter(function(k){ return (S.bag[k]||0)<r.needs[k]; }).map(function(k){ return gl(ING[k].g, ING[k][S.lang]); }).join(""); }
+      function guest(){ return (S.dishes[v.want]||0)>0 ? gl("serve", t("serve"))+dishGl(r) : canAfford(r.needs) ? gl("cook", t("cook_btn"))+dishGl(r) : gl("seek", "")+missing(); }
+      function fill(x){ return x.replace("{n}", nm(spirit(v.id))).replace("{r}", nm(r)); }
       if (!S.tutDone){
-        if (S.tut===0) h.innerHTML = tutl("s0");
-        else if (S.tut===1) h.innerHTML = tutl("s1");
-        else if (S.tut===2){
-          h.innerHTML = S.visitor
-            ? tutl("s2has").replace("{n}", nm(spirit(S.visitor.id))).replace("{r}", nm(recipe(S.visitor.want)))
-            : tutl("s2wait");
-        }
-        else if (S.tut===3) h.innerHTML = tutl("s3");
-        else h.innerHTML = tutl("s4");
-        return;
-      }
-      if (S.visitor){
-        var s=spirit(S.visitor.id), r=recipe(S.visitor.want);
-        var key = (S.dishes[S.visitor.want]||0)>0 ? "hint_serve" : (canAfford(r.needs) ? "hint_cancook" : "hint_gather");
-        h.innerHTML = t(key).replace("{n}", nm(s)).replace("{r}", nm(r));
+        step='<span class="n">'+(S.tut+1)+"/5</span>";
+        if (S.tut===0){ text=tutl("s0"); signs=gl("berry", ING.berry[S.lang]); }
+        else if (S.tut===1){ text=tutl("s1"); signs=gl("cook", t("cook_btn"))+dishGl(RECIPES[0]); }
+        else if (S.tut===2){ text=v ? fill(tutl("s2has")) : tutl("s2wait"); signs=v ? guest() : gl("tribe-yokai", t("tab_visitor"))+gl("time", ""); }
+        else if (S.tut===3){ text=tutl("s3"); signs=gl("decorate", t("tab_decor"))+gl("build", t("craft")); }
+        else { text=tutl("s4"); signs=gl("sleep", t("sleep")); }
+      } else if (v){
+        text=fill(t((S.dishes[v.want]||0)>0 ? "hint_serve" : canAfford(r.needs) ? "hint_cancook" : "hint_gather")); signs=guest();
       } else if (S.day===1 && S.phase===0 && S.totalHearts===0){
-        h.innerHTML = t("hint_start");
-      } else {
-        h.innerHTML = t("hint_idle");
-      }
+        text=t("hint_start"); signs=gl("seek", "")+gl("berry", ING.berry[S.lang]);
+      } else { text=t("hint_idle"); signs=gl("campfire", ""); }
+      return { text:text, signs:step+signs };
     }
+    function renderHint(){ var h=hintNow(); setSign($("hint"), h.signs, plain(h.text)); }
 
     function renderAll(){
       tutAdvance();
@@ -1558,13 +1625,23 @@
     }, 850);
 
     /* ================= controls ================= */
+    $("btn-info").addEventListener("click", openInfo);
+    $("hint").addEventListener("click", openInfo);
+    document.addEventListener("click", function(ev){
+      var x=ev.target.closest("[data-recipe],[data-decor],[data-spirit],[data-close]");
+      if (ev.target.classList.contains("sheet")) ev.target.close(); /* the backdrop */
+      else if (!x) return;
+      else if (x.hasAttribute("data-close")) x.closest("dialog").close();
+      else if (x.hasAttribute("data-recipe")) detailRecipe(x.getAttribute("data-recipe"));
+      else if (x.hasAttribute("data-decor")) detailDecor(x.getAttribute("data-decor"));
+      else detailSpirit(x.getAttribute("data-spirit"));
+    });
     $("btn-sleep").addEventListener("click", function(){
       if (S.visitor) visitorLeaves();
       S.flags.slept++;
       endDayCeremony(true);
       S.phase=0; S.phaseT=0; S.day+=1; S.nextVisitIn=8;
-      toast(t("morning").replace("{d}", S.day));
-      pop(50, 30, "おやすみ", "", 24);
+      toast(gl("dawn", "")+"<span>"+S.day+"</span>", t("morning").replace("{d}", S.day));
       tone(523,.35,"sine",.04); tone(659,.35,"sine",.04,.18); tone(784,.5,"sine",.04,.36);
       renderAll();
     });
@@ -1620,7 +1697,7 @@
     renderAll();
     lockRound("roundStart");
     if (SAVE_LOADED){
-      $("log").innerHTML = S.log.map(function(x){ return "<li>"+x+"</li>"; }).join("");
+      renderLog();
     } else {
       logLine(t("firelit"));
       saveGame();
