@@ -54,6 +54,28 @@
       .dg{ width:1.3em; height:1.3em; flex:none; display:inline-block; vertical-align:-.28em; }
       .sr{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
       button:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+      /* ---------- buttons: the one source (conv-676). A look is .btn + one variant; any other class or id on a
+         button only places it. tests/buttons.test.mjs fails on a button painted anywhere else. ---------- */
+      .btn{ border-radius:var(--r-md); color:var(--ink); }
+      .btn-outline{ border:1.5px solid var(--line); background:var(--panel2); }
+      .btn-outline.btn-on{ border-color:var(--heart); box-shadow:0 0 0 2px rgba(217,79,61,.25); }
+      .btn-label{ min-height:2.75rem; min-width:2.75rem; padding:0 12px; font-family:"DotGothic16",monospace; font-size:14px; }
+      /* on the scene picture */
+      .btn-dusk{ background:rgba(22,30,20,.86); color:#f7efcd; --glyph-ink:#16200f; border:1px solid rgba(255,240,190,.35); border-radius:12px; }
+      .btn-night{ background:var(--night); color:#e9e2c8; border:1.5px solid var(--gold); border-radius:12px; }
+      /* do it now: a filled pill on its own edge; the colour says which act */
+      .btn-solid{
+        --btn-fill:var(--fire); --btn-edge:#9c430d;
+        display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:54px; min-height:44px; padding:0 14px;
+        border:none; border-radius:999px; background:var(--btn-fill); box-shadow:0 3px 0 var(--btn-edge);
+        color:#fff6e8; --glyph-ink:#9c430d; font-family:"DotGothic16",monospace; font-size:20px;
+      }
+      .btn-heart{ --btn-fill:var(--heart); --btn-edge:#8e2a1d; }
+      .btn-jade{ --btn-fill:var(--jade); --btn-edge:var(--jade-deep); }
+      .btn-bronze{ --btn-fill:var(--bronze); --btn-edge:var(--bronze-deep); }
+      .btn-solid:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 var(--btn-edge); }
+      .btn-solid:disabled{ background:var(--stone); box-shadow:0 3px 0 rgba(0,0,0,.25); opacity:.65; cursor:not-allowed; }
+      .btn.busy .dg{ animation:bob .45s ease-in-out infinite; }
       .i-berry{ color:var(--i-berry); } .i-mush{ color:var(--i-mush); } .i-fish{ color:var(--i-fish); } .i-herb{ color:var(--i-herb); }
       .i-wood{ color:var(--i-wood); } .i-stone{ color:var(--i-stone); } .i-jade{ color:var(--i-jade); }
       .px{ font-family:"DotGothic16","PingFang TC",monospace; letter-spacing:.04em; }
@@ -79,11 +101,6 @@
       .pill.ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--line); }
       .status .spacer{ flex:1; }
       #btn-info{ display:grid; place-items:center; width:44px; height:44px; padding:0; border:none; background:none; color:var(--ink); font-size:20px; }
-      .iconbtn{
-        min-height:2.75rem; min-width:2.75rem; border-radius:var(--r-md);
-        border:1.5px solid var(--line); background:var(--panel2); color:var(--ink);
-        font-family:"DotGothic16",monospace; font-size:14px; padding:0 12px;
-      }
       .langseg{ display:flex; gap:4px; flex-wrap:wrap; }
       .langseg button{
         min-height:2.75rem; padding:0 11px; border-radius:var(--r-md);
@@ -167,14 +184,12 @@
       }
       .scene .hint{
         position:absolute; left:6px; top:4px; z-index:7; min-height:44px; display:flex; align-items:center; gap:7px;
-        background:rgba(22,30,20,.86); color:#f7efcd; --glyph-ink:#16200f; border:1px solid rgba(255,240,190,.35);
-        border-radius:12px; padding:0 11px; font-size:18px; line-height:1;
+        padding:0 11px; font-size:18px; line-height:1;
       }
       .scene .hint .n{ font-family:"DotGothic16",monospace; font-size:14px; color:#ffd98a; }
       .sleepbtn{
         position:absolute; right:54px; top:4px; z-index:7; width:44px; height:44px; padding:0;
         display:grid; place-items:center; font-size:20px;
-        background:var(--night); color:#e9e2c8; border:1.5px solid var(--gold); border-radius:12px;
       }
 
       /* ---------- one-screen panels & tabs ---------- */
@@ -233,18 +248,7 @@
       .need{ display:inline-flex; align-items:center; gap:4px; line-height:1.1; color:var(--ink); --glyph-ink:var(--panel); font-family:"DotGothic16",monospace; font-size:14px; border-radius:999px; padding:4px 10px 5px; border:1.5px solid var(--line); background:var(--panel); }
       .need.ok{ border-color:var(--jade); }
       .need.lack{ border-color:var(--heart); border-style:dashed; }
-      .cookbtn, .servebtn, .craftbtn{
-        flex:none; margin-left:auto; border:none; border-radius:999px; padding:0 14px; min-width:54px;
-        display:inline-flex; align-items:center; justify-content:center; gap:6px;
-        background:var(--fire); color:#fff6e8; font-family:"DotGothic16",monospace; font-size:20px;
-        box-shadow:0 3px 0 #9c430d; min-height:44px; --glyph-ink:#9c430d;
-      }
-      .cookbtn:disabled, .craftbtn:disabled{ background:var(--stone); box-shadow:0 3px 0 rgba(0,0,0,.25); opacity:.65; cursor:not-allowed; }
-      .cookbtn.busy .dg{ animation:bob .45s ease-in-out infinite; }
-      .cookbtn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 #9c430d; }
-      .servebtn{ background:var(--heart); box-shadow:0 3px 0 #8e2a1d; }
-      .craftbtn{ background:var(--jade); box-shadow:0 3px 0 var(--jade-deep); }
-      .craftbtn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 var(--jade-deep); }
+      .recipe .btn{ flex:none; margin-left:auto; }
 
       .visitor-card{ border:1.5px solid var(--bronze); background:linear-gradient(180deg, var(--panel), var(--panel2)); }
       .hearts{ display:inline-flex; gap:2px; font-size:16px; color:var(--heart); letter-spacing:.06em; }
@@ -252,19 +256,16 @@
       .guest{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
       .guest .more{ flex:1 1 100%; padding:0; }
       .guest .more > svg:not(.dg){ flex:none; width:72px; height:76px; }
-      .guest .servebtn{ margin-left:0; flex:1 1 0; }
+      .guest .btn{ flex:1 1 0; }
       .guest .want{ margin-left:auto; font-size:40px; color:var(--bronze-deep); }
-      .chatbtn{ background:var(--jade); box-shadow:0 3px 0 var(--jade-deep); }
       .alone{ display:flex; align-items:center; justify-content:center; gap:16px; padding:24px 0; font-size:34px; color:var(--ink2); }
       .roster{ display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin-top:10px; }
       .mate{
-        border:1.5px solid var(--line); border-radius:var(--r-md); background:var(--panel2);
-        padding:8px 4px; text-align:center; position:relative; color:var(--ink); --glyph-ink:var(--panel2);
+        padding:8px 4px; text-align:center; position:relative; --glyph-ink:var(--panel2);
       }
       .mate .hearts{ font-size:13px; letter-spacing:0; }
       .mate .fav{ font-size:22px; color:var(--bronze-deep); line-height:1.2; }
       .mate .at{ position:absolute; top:4px; right:5px; font-size:16px; color:var(--heart); }
-      .mate.here{ border-color:var(--heart); box-shadow:0 0 0 2px rgba(217,79,61,.25); }
       .log{ list-style:none; margin:6px 0 0; padding:0; font-size:13.5px; line-height:1.55; color:var(--ink2); }
       .log li{ padding:6px 0; border-top:1px dashed var(--line); }
       .log li:first-child{ border-top:none; }
@@ -449,7 +450,7 @@
         .pop{ animation-duration:.01s; }
         .ember, .steam{ display:none; }
         .spirit.eating .bob, .spirit.happy .bob, .decorslot.drop{ animation:none; }
-        .flames .fl, .gp, .cer-item, .cer-title, .panel.on, .scene, .sheet[open], .cookbtn.busy .dg{ animation:none; }
+        .flames .fl, .gp, .cer-item, .cer-title, .panel.on, .scene, .sheet[open], .btn.busy .dg{ animation:none; }
         .teach{ animation:none !important; box-shadow:0 0 0 3px rgba(255,214,110,.95); }
       }
     </style>
@@ -486,7 +487,7 @@
           <button type="button" data-lang="ko">한국어</button>
         </div>
         <button id="btn-info" type="button" aria-haspopup="dialog"></button>
-        <button class="iconbtn" id="btn-sound" type="button" aria-label="Sound">音 ON</button>
+        <button class="btn btn-outline btn-label" id="btn-sound" type="button" aria-label="Sound">音 ON</button>
       </header>
       <div class="daybar" aria-hidden="true"><i id="dayfill"></i></div>
 
@@ -638,8 +639,8 @@
         <div id="hotlayer"></div>
         <div id="spiritlayer"></div>
         <div id="poplayer"></div>
-        <button class="hint" id="hint" type="button" aria-haspopup="dialog"></button>
-        <button class="sleepbtn" id="btn-sleep" type="button"></button>
+        <button class="btn btn-dusk hint" id="hint" type="button" aria-haspopup="dialog"></button>
+        <button class="btn btn-night sleepbtn" id="btn-sleep" type="button"></button>
       </section>
 
       <!-- bag strip (always visible) -->
@@ -1256,7 +1257,7 @@
         var ok=canAfford(r.needs);
         return '<div class="recipe"><button type="button" class="more" aria-haspopup="dialog" data-recipe="'+r.id+'" aria-label="'+nm(r)+" ・ "+needsText(r.needs)+'">'
           +'<span class="art">'+dishGl(r)+'</span><span class="needs">'+needsHtml(r.needs)+"</span></button>"
-          +'<button type="button" class="cookbtn" data-cook="'+r.id+'" aria-label="'+(r.act ? nm(r.act) : t("cook_btn"))+" ・ "+nm(r)+'" '+(ok?"":"disabled")+">"+gl("cook", t("cook_btn"))+"</button></div>";
+          +'<button type="button" class="btn btn-solid" data-cook="'+r.id+'" aria-label="'+(r.act ? nm(r.act) : t("cook_btn"))+" ・ "+nm(r)+'" '+(ok?"":"disabled")+">"+gl("cook", t("cook_btn"))+"</button></div>";
       }).join("");
       Array.prototype.forEach.call(document.querySelectorAll("[data-cook]"), function(b){
         b.addEventListener("click", function(){ cook(b.getAttribute("data-cook"), b); });
@@ -1303,7 +1304,7 @@
           +'<span class="art">'+d.svg+'<span class="badge">'+gl("warmth", t("warmth"))+"+"+d.warm+"</span></span>"
           +(done ? "" : '<span class="needs">'+needsHtml(d.cost)+"</span>")+"</button>"
           +(done ? '<span class="pill jade">'+gl("check", t("placed"))+"</span>"
-                 : '<button type="button" class="craftbtn" data-craft="'+d.id+'" aria-label="'+t("craft")+" ・ "+nm(d)+'" '+(ok?"":"disabled")+">"+gl("build", t("craft"))+"</button>")+"</div>";
+                 : '<button type="button" class="btn btn-solid btn-jade" data-craft="'+d.id+'" aria-label="'+t("craft")+" ・ "+nm(d)+'" '+(ok?"":"disabled")+">"+gl("build", t("craft"))+"</button>")+"</div>";
       }).join("");
       Array.prototype.forEach.call(document.querySelectorAll("[data-craft]"), function(b){
         b.addEventListener("click", function(){ craft(b.getAttribute("data-craft")); });
@@ -1416,10 +1417,10 @@
       body.innerHTML =
         '<div class="guest"><button type="button" class="more" aria-haspopup="dialog" data-spirit="'+s.id+'" aria-label="'+nm(s)+" ・ "+t("hearts")+" "+(S.hearts[s.id]||0)+"/5 ・ "+t("want")+" "+nm(r)+'">'
         +s.svg+heartsHtml(s.id)+'<span class="want">'+dishGl(r)+"</span></button>"
-        +(!S.chatted[s.id] ? '<button type="button" class="servebtn chatbtn" id="btn-chat" aria-label="'+t("chat")+'">'+gl("chat", t("chat"))+"<span>♥+1</span></button>" : "")
+        +(!S.chatted[s.id] ? '<button type="button" class="btn btn-solid btn-jade" id="btn-chat" aria-label="'+t("chat")+'">'+gl("chat", t("chat"))+"<span>♥+1</span></button>" : "")
         +(haveDish
-          ? '<button type="button" class="servebtn" id="btn-serve" aria-label="'+t("serve")+" ・ "+nm(r)+" ♥+"+gain+'">'+gl("serve", t("serve"))+"<span>♥+"+gain+"</span></button>"
-          : '<button type="button" class="servebtn" id="btn-goto-cook" aria-label="'+t("notyet")+" ・ "+t("gocook")+'" style="background:var(--bronze);box-shadow:0 3px 0 var(--bronze-deep)">'+gl("cook", t("gocook"))+"</button>")
+          ? '<button type="button" class="btn btn-solid btn-heart" id="btn-serve" aria-label="'+t("serve")+" ・ "+nm(r)+" ♥+"+gain+'">'+gl("serve", t("serve"))+"<span>♥+"+gain+"</span></button>"
+          : '<button type="button" class="btn btn-solid btn-bronze" id="btn-goto-cook" aria-label="'+t("notyet")+" ・ "+t("gocook")+'">'+gl("cook", t("gocook"))+"</button>")
         +"</div>";
       var sv=$("btn-serve"); if (sv) sv.addEventListener("click", serve);
       var gc=$("btn-goto-cook"); if (gc) gc.addEventListener("click", function(){ switchTab("cook"); });
@@ -1494,7 +1495,7 @@
       $("roster").innerHTML = SPIRITS.map(function(s){
         var here = S.visitor && S.visitor.id===s.id;
         var fav=recipe(s.fav);
-        return '<button type="button" class="mate'+(here?" here":"")+'" aria-haspopup="dialog" data-spirit="'+s.id+'" aria-label="'+nm(s)+" ・ "+t("hearts")+" "+(S.hearts[s.id]||0)+"/5 ・ "+t("loves")+nm(fav)+" ・ "+(here ? t("visiting") : t("away"))+'">'+s.svg
+        return '<button type="button" class="btn btn-outline mate'+(here?" btn-on":"")+'" aria-haspopup="dialog" data-spirit="'+s.id+'" aria-label="'+nm(s)+" ・ "+t("hearts")+" "+(S.hearts[s.id]||0)+"/5 ・ "+t("loves")+nm(fav)+" ・ "+(here ? t("visiting") : t("away"))+'">'+s.svg
           +"<div>"+heartsHtml(s.id)+"</div>"
           +'<div class="fav">'+dishGl(fav)+"</div>"
           +(here ? '<span class="at">'+gl("campfire", t("visiting"))+"</span>" : "")+"</button>";

@@ -21,3 +21,7 @@ Camp surfaces show a sign and a number; the word is the control's accessible nam
 
 - Every sign comes from the shared [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js) through `gl(id, word)`. A new sign is added to `hectorchanht/dawn-studio` first, then its version goes in the `?v=` of the script tag. If the lib is down or older than the id, `gl` prints the word.
 - `tests/icon-law.test.mjs` plays the camp in four languages at 320x640 and fails on any visible word, nameless control or blank sign. `--file <html>` judges another build, `--live` the site. The fleet check is `lint.js games --only emberhaven` in agent-board.
+
+## Buttons (conv-676)
+
+One source, in the `<style>` of `index.html`: `.btn` plus one variant. `btn-solid` (with `btn-heart`, `btn-jade` or `btn-bronze` for the act) does something now, `btn-outline` opens or switches, `btn-dusk` and `btn-night` sit on the scene picture. Any other class on a button only places it. `tests/buttons.test.mjs` fails on a button painted elsewhere, or one whose fill and border do not show at 320px.
