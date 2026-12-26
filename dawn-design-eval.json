@@ -2,7 +2,7 @@
   "surfaces": [
     {
       "surface": "index.html",
-      "primaryAction": { "label": "採莓", "selector": "[data-node=\"berry\"]" },
+      "primaryAction": { "label": "按莓叢採莓", "selector": "[data-node=\"berry\"]" },
       "automated": [
         { "step": "find what to do next", "by": "the hint shows the next step as signs and the control to touch pulses" },
         { "step": "check whether a recipe can be cooked", "by": "each ingredient shows have/need and the cook button enables itself" },
@@ -15,7 +15,7 @@
         "1 tap on a recipe, decoration or spirit to read about it",
         "1 tap on the info button for the rules and what every sign means"
       ],
-      "evaluated": "2026-12-25"
+      "evaluated": "2026-12-26"
     }
   ]
 }
