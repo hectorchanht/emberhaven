@@ -1,27 +1,29 @@
 # Emberhaven
 
-**JadeFall series (玉降系列)** — Emberhaven is one entry in the JadeFall series (series name first, game name after: `JadeFall 系列 — 營火 Emberhaven`). Shared canon, core monsters/elements, art bible and pixel-fx live at series level, not in this repo.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live site files for https://emberhaven.dawnstudio.app/ — this repo is the deploy source.
+**JadeFall 系列（玉降系列）** — Emberhaven 是 JadeFall 系列其中一作（系列名在前，遊戲名在後：`JadeFall 系列 — 營火 Emberhaven`）。共用的 canon、核心怪物／元素、art bible 及 pixel-fx 均存放於系列層級，不在本 repo。
 
-**Pipeline (since 2026-11-30, G1):** Cloudflare Pages is git-connected to this repo; every push to `main` auto-deploys. To ship a new build: export the artifact, write the files into the local dist mirror, then push with
+https://emberhaven.dawnstudio.app/ 的線上網站檔案 — 本 repo 即 deploy 來源。
+
+**Pipeline（自 2026-11-30 起，G1）：** Cloudflare Pages 已透過 git 連接本 repo；每次 push 到 `main` 即自動 deploy。要發佈新 build：匯出 artifact，把檔案寫入本機 dist mirror，然後以下列指令 push
 
     ~/workspace/venvs/deploy/bin/python ~/workspace/game-sites/gh-push-dist.py emberhaven <dist-dir> "<message>"
 
-Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
-Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+切勿直接上傳到此 project（git 連接的 project 會拒絕 pages-deploy-dir.py）。
+Baseline commit = 2026-11-30 線上網站的 snapshot，逐 byte 相同。
 
-## Difficulty doctrine: cozy exemption
+## 難度原則：cozy 豁免
 
-Emberhaven is a cozy camp game with no failure state ("煮乜都唔會燶" — nothing ever burns). The Dawn difficulty doctrine (real top difficulty + player-adjustable) is **exempted for cozy genres** (board decision 2026-12-07, option 1, dawn-games listing audit). The page declares it with `<meta name="dawn:difficulty" content="exempt-cozy" />`; `tests/focus-lock.test.mjs` (iv) fails if the marker or the no-fail promise disappears. Adding a failure state (e.g. timed orders) means dropping the exemption and shipping a player-chosen difficulty selector whose top tier changes concrete numbers.
+Emberhaven 是沒有失敗狀態的 cozy 營地遊戲（「煮乜都唔會燶」— 煮甚麼都不會燒焦）。Dawn 的難度原則（真正的最高難度 + 玩家可調）對 **cozy 類型予以豁免**（board 決定 2026-12-07，選項 1，dawn-games listing audit）。頁面以 `<meta name="dawn:difficulty" content="exempt-cozy" />` 宣告此事；若該標記或「不會失敗」的承諾消失，`tests/focus-lock.test.mjs`（iv）便會失敗。一旦加入失敗狀態（例如限時訂單），即須放棄豁免，並提供由玩家選擇的難度選單，其最高級別須改變具體數值。
 
-## Icon law (conv-1771)
+## Icon law（conv-1771）
 
-Camp surfaces show a sign and a number; the word is the control's accessible name and is printed one tap away. Tap a recipe, a decoration or a spirit for its detail sheet; the info button or the hint opens "how to play" (rules, current lesson, sign legend, camp log). The one text on a surface is the open panel's short title.
+營地的各個介面只顯示圖示及數字；文字是該控制項的 accessible name，按一下才會印出。按食譜、裝飾或精靈可開啟其詳情頁；按資訊按鈕或提示可開啟「玩法」（規則、目前課程、圖示說明、營地日誌）。介面上唯一的文字是已開啟面板的短標題。
 
-- Every sign comes from the shared [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js) through `gl(id, word)`. A new sign is added to `hectorchanht/dawn-studio` first, then its version goes in the `?v=` of the script tag. If the lib is down or older than the id, `gl` prints the word.
-- `tests/icon-law.test.mjs` plays the camp in four languages at 320x640 and fails on any visible word, nameless control or blank sign. `--file <html>` judges another build, `--live` the site. The fleet check is `lint.js games --only emberhaven` in agent-board.
+- 所有圖示均透過 `gl(id, word)` 取自共用的 [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js)。新圖示先加入 `hectorchanht/dawn-studio`，再把其版本寫入 script tag 的 `?v=`。若 lib 無法載入，或版本舊於該 id，`gl` 會改為印出文字。
+- `tests/icon-law.test.mjs` 以四種語言在 320x640 遊玩營地，遇到任何可見文字、無名控制項或空白圖示即失敗。`--file <html>` 檢查另一個 build，`--live` 檢查線上網站。整個 fleet 的檢查為 agent-board 內的 `lint.js games --only emberhaven`。
 
-## Buttons (conv-676)
+## 按鈕（conv-676）
 
-One source, in the `<style>` of `index.html`: `.btn` plus one variant. `btn-solid` (with `btn-heart`, `btn-jade` or `btn-bronze` for the act) does something now, `btn-outline` opens or switches, `btn-dusk` and `btn-night` sit on the scene picture. Any other class on a button only places it. `tests/buttons.test.mjs` fails on a button painted elsewhere, or one whose fill and border do not show at 320px.
+單一來源，位於 `index.html` 的 `<style>`：`.btn` 加一個 variant。`btn-solid`（按動作配 `btn-heart`、`btn-jade` 或 `btn-bronze`）表示立即執行，`btn-outline` 表示開啟或切換，`btn-dusk` 及 `btn-night` 置於場景圖之上。按鈕上的其他 class 只負責位置。若有按鈕在別處上色，或其填色及邊框在 320px 下看不見，`tests/buttons.test.mjs` 便會失敗。
