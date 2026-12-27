@@ -7,7 +7,7 @@
 //         the new day re-locks; a manual unlock is respected until then
 //   (iv)  difficulty: cozy genre EXEMPT (board decision 2026-12-07, option 1 "exempt cozy genres").
 //         Pinned: the page declares <meta name="dawn:difficulty" content="exempt-cozy">, the no-fail
-//         promise (cook note) is still shown, and the README records the exemption. Adding a
+//         promise (cook note) is still shown, and both READMEs record the exemption. Adding a
 //         failure state or dropping the marker must come with a real difficulty selector instead.
 // plus: the lock is the ONE shared lib loaded by URL (served copy MD5-pinned), the page carries no vendored copy,
 //       and when the shared URL fails the corner says so (red "!") instead of a silent game with no lock.
@@ -211,7 +211,9 @@ console.log("\n[difficulty]");
   const meta = (html.match(/<meta name="dawn:difficulty" content="([^"]+)"/) || [])[1];
   check("(iv) page declares the cozy difficulty exemption (dawn:difficulty = exempt-cozy)", meta === "exempt-cozy", String(meta));
   check("(iv) exemption holds only while the no-fail promise is shown (cook_note 煮乜都唔會燶)", /cook_note:"煮乜都唔會燶"/.test(html) && /id="cook-note">煮乜都唔會燶</.test(html));
-  check("(iv) README records the exemption decision", /Difficulty doctrine: cozy exemption/.test(readFileSync(join(ROOT, "README.md"), "utf8")));
+  // README.md is Traditional Chinese (the default a visitor sees), README.en.md English; both keep the record.
+  for (const [file, heading] of [["README.md", /^## 難度原則：cozy 豁免$/m], ["README.en.md", /^## Difficulty doctrine: cozy exemption$/m]])
+    check(`(iv) ${file} records the exemption decision`, heading.test(readFileSync(join(ROOT, file), "utf8")));
 }
 
 await browser.close();
