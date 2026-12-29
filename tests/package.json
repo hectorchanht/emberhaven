@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node indexing.test.mjs && node favicon.test.mjs && node focus-lock.test.mjs && node icon-law.test.mjs && node buttons.test.mjs",
+    "test": "node indexing.test.mjs && node favicon.test.mjs && node publish.test.mjs && node game.test.mjs && node focus-lock.test.mjs && node icon-law.test.mjs && node buttons.test.mjs",
     "test:live": "node focus-lock.test.mjs --live && node icon-law.test.mjs --live && node buttons.test.mjs --live",
     "test:screen-first": "node screen-first.mjs",
     "test:favicon": "node favicon.test.mjs",
+    "test:publish": "node publish.test.mjs",
+    "test:game": "node game.test.mjs",
     "test:indexing": "node indexing.test.mjs"
   },
   "devDependencies": {
