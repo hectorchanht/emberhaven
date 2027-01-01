@@ -20,7 +20,7 @@
         --ink:#2c2a20; --ink2:#5d5847; --line:#cfc5a4;
         --jade:#1f7a5c; --jade-deep:#14503c; --jade-soft:#dcebe0;
         --bronze:#9a6b2f; --bronze-deep:#6f4a1d; --gold:#c9973f;
-        --fire:#e06a1e; --fire2:#f5a83c; --heart:#d94f3d;
+        --fire:#e06a1e; --fire2:#f5a83c; --heart:#c2457c; --danger:#d94f3d; /* friendship is rose; red only says "short of" */
         --stone:#6d6a5c; --night:#1d2b26;
         --chip:#2c2a20; --chip-ink:#f5efdc;
         --shadow:0 2px 0 rgba(44,42,32,.16), 0 10px 24px rgba(44,42,32,.10);
@@ -58,7 +58,7 @@
          button only places it. tests/buttons.test.mjs fails on a button painted anywhere else. ---------- */
       .btn{ border-radius:var(--r-md); color:var(--ink); }
       .btn-outline{ border:1.5px solid var(--line); background:var(--panel2); }
-      .btn-outline.btn-on{ border-color:var(--heart); box-shadow:0 0 0 2px rgba(217,79,61,.25); }
+      .btn-outline.btn-on{ border-color:var(--heart); box-shadow:0 0 0 2px rgba(194,69,124,.25); }
       .btn-label{ min-height:2.75rem; min-width:2.75rem; padding:0 12px; font-family:"DotGothic16",monospace; font-size:14px; }
       /* on the scene picture */
       .btn-dusk{ background:rgba(22,30,20,.86); color:#f7efcd; --glyph-ink:#16200f; border:1px solid rgba(255,240,190,.35); border-radius:12px; }
@@ -70,7 +70,9 @@
         border:none; border-radius:999px; background:var(--btn-fill); box-shadow:0 3px 0 var(--btn-edge);
         color:#fff6e8; --glyph-ink:#9c430d; font-family:"DotGothic16",monospace; font-size:20px;
       }
-      .btn-heart{ --btn-fill:var(--heart); --btn-edge:#8e2a1d; }
+      /* the one main button, docked under everything: it does the next thing */
+      .btn-main{ flex:none; width:100%; min-height:56px; margin-top:8px; border-radius:var(--r-md); font-size:26px; gap:10px; }
+      .btn-heart{ --btn-fill:var(--heart); --btn-edge:#7a2149; }
       .btn-jade{ --btn-fill:var(--jade); --btn-edge:var(--jade-deep); }
       .btn-bronze{ --btn-fill:var(--bronze); --btn-edge:var(--bronze-deep); }
       .btn-solid:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 var(--btn-edge); }
@@ -175,7 +177,7 @@
         display:inline-flex; align-items:center; gap:.2em; --glyph-ink:#59350d;
         animation:popfloat 1.15s ease-out both; white-space:nowrap;
       }
-      .pop.heart-pop{ color:#ffb3a3; text-shadow:2px 2px 0 #6e1f14, -1px -1px 0 #6e1f14, 1px -1px 0 #6e1f14, -1px 1px 0 #6e1f14; }
+      .pop.heart-pop{ color:#ffb3d1; text-shadow:2px 2px 0 #6b1c42, -1px -1px 0 #6b1c42, 1px -1px 0 #6b1c42, -1px 1px 0 #6b1c42; }
       .pop.gain-pop{ color:#b9f2cd; text-shadow:2px 2px 0 #0f4030, -1px -1px 0 #0f4030, 1px -1px 0 #0f4030, -1px 1px 0 #0f4030; }
       @keyframes popfloat{
         0%{ opacity:0; transform:translate(-50%,-30%) scale(.5) rotate(-7deg); }
@@ -209,7 +211,7 @@
         position:absolute; top:4px; right:8px; font-size:12px; color:var(--heart);
         animation:bob 1.2s ease-in-out infinite;
       }
-      .tabbar button.on .tabbadge{ color:#ffd9d2; }
+      .tabbar button.on .tabbadge{ color:#ffd9e8; }
       .panels{ flex:1 1 0; min-height:0; margin-top:10px; display:flex; }
       .panel{ display:none; flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
       .panel.on{ display:block; }
@@ -247,7 +249,7 @@
 
       .need{ display:inline-flex; align-items:center; gap:4px; line-height:1.1; color:var(--ink); --glyph-ink:var(--panel); font-family:"DotGothic16",monospace; font-size:14px; border-radius:999px; padding:4px 10px 5px; border:1.5px solid var(--line); background:var(--panel); }
       .need.ok{ border-color:var(--jade); }
-      .need.lack{ border-color:var(--heart); border-style:dashed; }
+      .need.lack{ border-color:var(--danger); border-style:dashed; }
       .recipe .btn{ flex:none; margin-left:auto; }
 
       .visitor-card{ border:1.5px solid var(--bronze); background:linear-gradient(180deg, var(--panel), var(--panel2)); }
@@ -676,6 +678,7 @@
           <div class="roster" id="roster"></div>
         </section>
       </main>
+      <button class="btn btn-solid btn-main" id="cta" type="button"></button>
     </div>
 
     <!-- how to play: rules, sign legend, camp log -->
@@ -706,7 +709,7 @@
     <!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
     <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
     <!-- Dawn Glyph Lib: every sign on the camp surfaces; new signs are added there, never here. -->
-    <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.9.0"></script>
+    <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.15.0"></script>
     <script>
     "use strict";
     /* ================= data (single source: printed = computed) ================= */
@@ -1384,7 +1387,7 @@
       logLine("<b>"+nm(s)+"</b> "+t("arrived"));
       pop(S.visitor.x, S.visitor.y-14, gl("tribe-yokai", nm(s)), "", 24);
       tone(880,.25,"sine",.05); tone(1108,.35,"sine",.05,.12);
-      renderVisitor(); renderRoster(); renderSpiritLayer();
+      renderVisitor(); renderRoster(); renderSpiritLayer(); renderHint(); renderCta();
       saveGame();
     }
     function renderSpiritLayer(){
@@ -1449,7 +1452,7 @@
     function serve(){
       if (!S.visitor) return;
       var s=spirit(S.visitor.id);
-      if ((S.dishes[S.visitor.want]||0)<=0) return;
+      if (S.visitor.served || (S.dishes[S.visitor.want]||0)<=0) return; /* one dish per visit, however fast the taps */
       S.dishes[S.visitor.want]--;
       S.flags.served++;
       var gain = 2 + (warmth()>=3 ? 1 : 0);
@@ -1566,10 +1569,57 @@
     }
     function renderHint(){ var h=hintNow(); setSign($("hint"), h.signs, plain(h.text)); }
 
+    /* ================= main button ================= */
+    /* The next thing worth doing, done by one tap: serve > cook what the guest wants > gather what is short.
+       Every step stays reachable by hand; the button never blocks one. */
+    function nextStep(){
+      var v=S.visitor;
+      if (v && v.served) return { act:"wait" };
+      if (!S.tutDone && S.tut===0) return { act:"gather", id:"berry" }; /* same first step as the hint */
+      if (!S.tutDone && S.tut===3){
+        var d=DECORS.filter(function(x){ return !S.placed[x.id]; })[0];
+        if (d) return canAfford(d.cost) ? { act:"craft", id:d.id } : gatherFor(d.cost);
+      }
+      if (!S.tutDone && S.tut===4) return { act:"sleep" };
+      if (v && (S.dishes[v.want]||0)>0) return { act:"serve", id:v.want };
+      var want = v ? recipe(v.want) : RECIPES.filter(function(r){ return !(S.dishes[r.id]>0); })[0];
+      if (!want) return gatherFor({});
+      return canAfford(want.needs) ? { act:"cook", id:want.id } : gatherFor(want.needs);
+    }
+    function gatherFor(needs){
+      var ready=NODES.filter(function(n){ return !(S.nodeCd[n.id]>0); });
+      var short=ready.filter(function(n){ return (S.bag[n.ing]||0)<(needs[n.ing]||0); });
+      var n=short[0] || ready.sort(function(a,b){ return (S.bag[a.ing]||0)-(S.bag[b.ing]||0); })[0];
+      return n ? { act:"gather", id:n.id } : { act:"wait" };
+    }
+    function nodeOf(id){ return NODES.filter(function(n){ return n.id===id; })[0]; }
+    function renderCta(){
+      var st=nextStep(), b=$("cta"), signs, name;
+      if (st.act==="serve"){ signs=gl("serve", t("serve"))+dishGl(recipe(st.id)); name=t("serve")+" ・ "+nm(recipe(st.id)); }
+      else if (st.act==="cook"){ signs=gl("cook", t("cook_btn"))+dishGl(recipe(st.id)); name=t("cook_btn")+" ・ "+nm(recipe(st.id)); }
+      else if (st.act==="craft"){ signs=gl("build", t("craft")); name=t("craft")+" ・ "+nm(DECORS.filter(function(d){ return d.id===st.id; })[0]); }
+      else if (st.act==="sleep"){ signs=gl("sleep", t("sleep")); name=t("sleep"); }
+      else if (st.act==="gather"){ var n=nodeOf(st.id); signs=gl("seek", "")+gl(ING[n.ing].g, ING[n.ing][S.lang])+"<span>+"+n.n+"</span>"; name=nm(n)+" +"+n.n; }
+      else { signs=gl("time", t("regrow")); name=t("regrow"); }
+      if (b.innerHTML!==signs || b.getAttribute("aria-label")!==name) setSign(b, signs, name);
+      b.disabled = st.act==="wait" || !!document.querySelector("[data-cook].busy"); b.dataset.act=st.act;
+    }
+    function doNext(){
+      var st=nextStep();
+      if (st.act==="serve") serve();
+      else if (st.act==="gather") gather(st.id);
+      else if (st.act==="sleep") $("btn-sleep").click();
+      else if (st.act==="cook" || st.act==="craft"){ /* show the panel it happens in, then press the button there */
+        switchTab(st.act==="cook" ? "cook" : "decor");
+        var b=document.querySelector("[data-"+st.act+'="'+st.id+'"]'); if (b) b.click();
+      }
+      renderCta();
+    }
+
     function renderAll(){
       tutAdvance();
       renderStatus(); renderBag(); renderHotspots(); renderRecipes(); renderDecors();
-      renderVisitor(); renderRoster(); renderSpiritLayer(); renderHint();
+      renderVisitor(); renderRoster(); renderSpiritLayer(); renderHint(); renderCta();
       applyTeach();
       saveGame();
     }
@@ -1598,7 +1648,7 @@
         if (S.nextVisitIn<=0) arrive();
       }
       renderStatus();
-      if (changed) { renderHotspots(); }
+      if (changed) { renderHotspots(); renderCta(); }
     }, 1000);
 
     /* ================= ambient particles: embers + fireflies ================= */
@@ -1628,6 +1678,7 @@
 
     /* ================= controls ================= */
     $("btn-info").addEventListener("click", openInfo);
+    $("cta").addEventListener("click", doNext);
     $("hint").addEventListener("click", openInfo);
     document.addEventListener("click", function(ev){
       var x=ev.target.closest("[data-recipe],[data-decor],[data-spirit],[data-close]");

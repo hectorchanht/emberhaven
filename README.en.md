@@ -27,3 +27,7 @@ Camp surfaces show a sign and a number; the word is the control's accessible nam
 ## Buttons (conv-676)
 
 One source, in the `<style>` of `index.html`: `.btn` plus one variant. `btn-solid` (with `btn-heart`, `btn-jade` or `btn-bronze` for the act) does something now, `btn-outline` opens or switches, `btn-dusk` and `btn-night` sit on the scene picture. Any other class on a button only places it. `tests/buttons.test.mjs` fails on a button painted elsewhere, or one whose fill and border do not show at 320px.
+
+## Main button (Supercell gate, 2027-01-01)
+
+`#cta` is docked at the bottom and does the next thing in one tap: serve > cook what the guest wants > gather what is short (`nextStep()`). Every step still works by hand; nothing is locked. Friendship is rose (`--heart`); red (`--danger`) only says "short of an ingredient". Pinned by `tests/main-button.test.mjs`.

@@ -27,3 +27,7 @@ Emberhaven 是沒有失敗狀態的 cozy 營地遊戲（「煮乜都唔會燶」
 ## 按鈕（conv-676）
 
 單一來源，位於 `index.html` 的 `<style>`：`.btn` 加一個 variant。`btn-solid`（按動作配 `btn-heart`、`btn-jade` 或 `btn-bronze`）表示立即執行，`btn-outline` 表示開啟或切換，`btn-dusk` 及 `btn-night` 置於場景圖之上。按鈕上的其他 class 只負責位置。若有按鈕在別處上色，或其填色及邊框在 320px 下看不見，`tests/buttons.test.mjs` 便會失敗。
+
+## 主掣（Supercell gate，2027-01-01）
+
+`#cta` 常駐底部，一撳做下一件事：端菜 > 煮客人想食之菜 > 採所欠材料（`nextStep()`）。各步仍可自行操作，不鎖進度。友情心色為玫紅 `--heart`，紅 `--danger` 只表示材料不足。`tests/main-button.test.mjs` 守住。

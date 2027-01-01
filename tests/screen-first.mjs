@@ -38,8 +38,8 @@ const gearCover = () => {
   }
   return out;
 };
-// 25 = 17 + the ways into the words since the icon law (conv-1771): info, hint and one detail opener per recipe card
-const GAME = {"langKey":"yinghuo-lang","langSel":".langseg","soundSel":"#btn-sound","maxControls":25};
+// 26 = 17 + the docked main button (Supercell gate, 2027-01-01) + the ways into the words since the icon law (conv-1771): info, hint and one detail opener per recipe card
+const GAME = {"langKey":"yinghuo-lang","langSel":".langseg","soundSel":"#btn-sound","maxControls":26};
 const LIB_URL = "https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js";
 const LIB_MD5 = "9fb2de3978da844b36e9a36433ef20d9";
 
