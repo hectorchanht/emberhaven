@@ -31,3 +31,7 @@ Emberhaven 是沒有失敗狀態的 cozy 營地遊戲（「煮乜都唔會燶」
 ## 主掣（Supercell gate，2027-01-01）
 
 `#cta` 常駐底部，一撳做下一件事：端菜 > 煮客人想食之菜 > 採所欠材料（`nextStep()`）。各步仍可自行操作，不鎖進度。友情心色為玫紅 `--heart`，紅 `--danger` 只表示材料不足。`tests/main-button.test.mjs` 守住。
+
+## 存檔與新手禮包
+
+營地存於 `emberhaven.save`（共用 Dawn Save，另有 `.bak` 及 `.corrupt`）；舊鍵 `yinghuo-save-v1` 只讀一次，不改動。新手禮包用共用 Dawn Pack，位於 ⚙，教學完成後出現。`tests/save-pack.test.mjs` 守住：舊進度保留、壞檔有備份、印出等於實發、只可買一次。

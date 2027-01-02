@@ -272,6 +272,7 @@
       .log li{ padding:6px 0; border-top:1px dashed var(--line); }
       .log li:first-child{ border-top:none; }
       .log b{ color:var(--ink); }
+      #tent.jade .lit{ fill:#4fa98a; } #tent.jade .shade{ fill:#2f8468; }
       .toast{
         position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
         background:var(--night); color:#f3ecd2; border:1.5px solid var(--gold);
@@ -546,10 +547,10 @@
           <!-- dirt clearing around the fire -->
           <ellipse cx="480" cy="338" rx="218" ry="100" fill="url(#bgClear)"/>
           <!-- tent, left of the fire -->
-          <g>
+          <g id="tent">
             <polygon points="255,130 148,294 362,294" fill="#8a6f42"/>
-            <polygon points="255,130 148,294 255,294" fill="#c9ae76"/>
-            <polygon points="255,130 362,294 255,294" fill="#b3985e"/>
+            <polygon class="lit" points="255,130 148,294 255,294" fill="#c9ae76"/>
+            <polygon class="shade" points="255,130 362,294 255,294" fill="#b3985e"/>
             <polygon points="255,206 221,294 289,294" fill="#2c2114"/>
             <line x1="255" y1="122" x2="255" y2="140" stroke="#6f4a1d" stroke-width="7" stroke-linecap="round"/>
             <line x1="148" y1="294" x2="126" y2="308" stroke="#6f4a1d" stroke-width="5" stroke-linecap="round"/>
@@ -705,11 +706,15 @@
       <div id="detail-body"></div>
     </div></dialog>
     <div class="toast" id="toast" role="status"></div>
+    <div id="dawnPack"></div>
 
     <!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
     <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
     <!-- Dawn Glyph Lib: every sign on the camp surfaces; new signs are added there, never here. -->
     <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.15.0"></script>
+    <!-- Dawn Save: the shared versioned device save. Dawn Pack: the shared starter pack card. -->
+    <script src="https://dawnstudio.app/lib/dawn-save/v1/dawn-save.js"></script>
+    <script src="https://dawnstudio.app/lib/dawn-pack/v1/dawn-pack.js"></script>
     <script>
     "use strict";
     /* ================= data (single source: printed = computed) ================= */
@@ -951,34 +956,35 @@
       tut:0, tutDone:false,
       justCooked:null,
       visitor:null, nextVisitIn:6,
-      totalHearts:0, log:[]
+      totalHearts:0, log:[], pack:false
     };
     NODES.forEach(function(n){ S.nodeCd[n.id]=0; });
     SPIRITS.forEach(function(s){ S.hearts[s.id]=0; });
 
-    /* ================= persistent save (versioned, EH-B1) =================
-       Cross-reload progress lives under its own key; the existing
-       "yinghuo-lang" and "dawn-tester-unlock" keys are untouched. */
-    var SAVE_KEY = "yinghuo-save-v1";
+    /* ================= persistent save =================
+       Shared Dawn Save (key "emberhaven.save"). The camp saved before 2027-01-01 under "yinghuo-save-v1" is read once
+       and left untouched. loadGame() still checks every field. */
     var SAVE_LOADED = false;
+    var SAVE = window.DawnSave ? DawnSave.open({ key:"emberhaven.save", version:1, defaults:{ pack:false },
+      legacy:function(get){ var d=JSON.parse(get("yinghuo-save-v1")); if (d && d.v!==1) throw new Error("unknown save version"); if (d) delete d.v; return d; },
+      onStatus:function(){ setTimeout(saveNotice, 0); } })
+      : { data:function(){ return {}; }, update:function(){ return false; }, status:function(){ return "unsaved"; } };
+    var SAVE_LOST = { zh:"存檔功能載入唔到，閂咗頁進度就冇。", en:"Saving did not load. Your progress is lost when you close the page.", ja:"保存機能を読み込めません。ページを閉じると進行は消えます。", ko:"저장 기능을 불러오지 못했습니다. 페이지를 닫으면 진행이 사라집니다." };
+    function saveNotice(){
+      var st=SAVE.status(); if (st==="ok") return;
+      var words=window.DawnSave ? DawnSave.TEXT[st][S.lang] : SAVE_LOST[S.lang];
+      toast("<span>"+words+"</span>", "");
+    }
     function saveGame(){
-      try{
-        window.localStorage.setItem(SAVE_KEY, JSON.stringify({
-          v:1, day:S.day, phase:S.phase, phaseT:S.phaseT, sound:S.sound, tab:S.tab,
-          bag:S.bag, dishes:S.dishes, nodeCd:S.nodeCd, placed:S.placed,
-          hearts:S.hearts, chatted:S.chatted, today:S.today, flags:S.flags,
-          tut:S.tut, tutDone:S.tutDone, visitor:S.visitor, nextVisitIn:S.nextVisitIn,
-          totalHearts:S.totalHearts, log:S.log
-        }));
-      }catch(e){}
+      return SAVE.update(function(d){
+        ["day","phase","phaseT","sound","tab","bag","dishes","nodeCd","placed","hearts","chatted","today","flags",
+         "tut","tutDone","visitor","nextVisitIn","totalHearts","log"].forEach(function(k){ d[k]=S[k]; });
+        d.pack = d.pack || S.pack;
+      });
     }
     function loadGame(){
-      var raw=null;
-      try{ raw=window.localStorage.getItem(SAVE_KEY); }catch(e){}
-      if (!raw) return;
-      var d=null;
-      try{ d=JSON.parse(raw); }catch(e){ return; }
-      if (!d || d.v!==1) return;
+      var d=SAVE.data();
+      if (!d.day) return;
       function num(v, min, max){
         v=Number(v); if (!isFinite(v)) return null;
         v=Math.floor(v); return (v<min || v>max) ? null : v;
@@ -1011,6 +1017,7 @@
       if ((n=num(d.totalHearts,0,100000))!==null) S.totalHearts=n;
       if (Object.prototype.toString.call(d.log)==="[object Array]")
         S.log=d.log.filter(function(x){ return typeof x==="string"; }).slice(0,5);
+      S.pack=d.pack===true;
       SAVE_LOADED=true;
     }
     loadGame();
@@ -1746,9 +1753,32 @@
     }
     window.EMBERHAVEN={ lock:function(){ return LOCK; }, state:function(){ return S; } };
 
+    /* ================= starter pack (canon STARTER PACK STANDARD) =================
+       What the card prints is what packGrant() adds. The value line is counted from the camp's own gather times. */
+    var PACK=[ ["wood",30], ["berry",8], ["mush",6], ["fish",4], ["herb",6] ];
+    function packValue(){
+      var sec=0; PACK.forEach(function(x){ NODES.forEach(function(n){ if (n.ing===x[0]) sec+=x[1]/n.n*n.cd; }); });
+      var m=Math.round(sec/60);
+      return { zh:"材料 ≈ 採集 "+m+" 分鐘 ・ 帳篷只換色，唔加數值", en:"Materials ≈ "+m+" minutes of gathering ・ the tent changes colour only", ja:"素材 ≈ 採集 "+m+" 分 ・ テントは色だけ変わる", ko:"재료 ≈ 채집 "+m+"분 ・ 텐트는 색만 바뀐다" };
+    }
+    function packGrant(items){
+      items.forEach(function(x){ if (x.ing) S.bag[x.ing]=(S.bag[x.ing]||0)+x.n; });
+      S.pack=true;
+      if (!saveGame()){ items.forEach(function(x){ if (x.ing) S.bag[x.ing]-=x.n; }); S.pack=false; }
+      dressTent(); renderAll();
+    }
+    function dressTent(){ $("tent").setAttribute("class", S.pack ? "jade" : ""); }
+    dressTent();
+    if (window.DawnPack) DawnPack.mount({ host:"#dawnPack", langKey:"yinghuo-lang", value:packValue(),
+      items:PACK.map(function(x){ var i=ING[x[0]]; return { ing:x[0], glyph:i.g, n:x[1], name:{ zh:i.zh, en:i.en, ja:i.ja, ko:i.ko } }; })
+        .concat([{ glyph:"camp", n:1, name:{ zh:"玉色帳篷", en:"Jade tent", ja:"翡翠色のテント", ko:"옥빛 텐트" } }]),
+      ready:function(){ return S.tutDone; }, owned:function(){ return S.pack; }, grant:packGrant });
+    else console.error("Emberhaven: shared Dawn Pack did not load, no starter pack card");
+
     renderStatic();
     renderAll();
     lockRound("roundStart");
+    saveNotice();
     if (SAVE_LOADED){
       renderLog();
     } else {
@@ -1828,7 +1858,7 @@ setTimeout(mount,600);setTimeout(mount,1800);
 
 <!-- DAWN GAME SETTINGS (遊戲畫面第一法): language, sound, redeem code / tester unlock live behind one ⚙ — shared lib https://dawnstudio.app/lib/dawn-game-settings/v1/, config only here -->
 <script src="https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js"></script>
-<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"yinghuo-lang","reserve":["header.status"],"sections":[{"key":"lang","sel":".langseg"},{"key":"sound","sel":"#btn-sound"}]});</script>
+<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"yinghuo-lang","reserve":["header.status"],"sections":[{"key":"lang","sel":".langseg"},{"key":"sound","sel":"#btn-sound"},{"key":"other","sel":"#dawnPack","label":window.DawnPack&&DawnPack.TITLE}]});</script>
 <!-- /DAWN GAME SETTINGS -->
 <!-- Dawn Analytics: the shared fleet module, inlined byte for byte (github.com/hectorchanht/dawn-analytics, v1.5.0). Anonymous, no cookies, Do-Not-Track stops it. -->
 <script>

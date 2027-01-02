@@ -31,3 +31,7 @@ One source, in the `<style>` of `index.html`: `.btn` plus one variant. `btn-soli
 ## Main button (Supercell gate, 2027-01-01)
 
 `#cta` is docked at the bottom and does the next thing in one tap: serve > cook what the guest wants > gather what is short (`nextStep()`). Every step still works by hand; nothing is locked. Friendship is rose (`--heart`); red (`--danger`) only says "short of an ingredient". Pinned by `tests/main-button.test.mjs`.
+
+## Save and starter pack
+
+The camp is kept in `emberhaven.save` (shared Dawn Save, plus `.bak` and `.corrupt`); the old key `yinghuo-save-v1` is read once and never changed. The starter pack is the shared Dawn Pack, in the ⚙ sheet once the lessons are over. `tests/save-pack.test.mjs` pins it: old progress kept, a damaged save recovered, printed = given, sold once.
