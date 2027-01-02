@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node indexing.test.mjs && node series-label.test.mjs && node favicon.test.mjs && node publish.test.mjs && node game.test.mjs && node focus-lock.test.mjs && node icon-law.test.mjs && node buttons.test.mjs && node main-button.test.mjs && node save-pack.test.mjs && node screen-first.mjs",
+    "test": "node indexing.test.mjs && node series-label.test.mjs && node favicon.test.mjs && node publish.test.mjs && node game.test.mjs && node edges.test.mjs && node focus-lock.test.mjs && node icon-law.test.mjs && node buttons.test.mjs && node main-button.test.mjs && node save-pack.test.mjs && node screen-first.mjs",
     "test:live": "node focus-lock.test.mjs --live && node icon-law.test.mjs --live && node buttons.test.mjs --live && node main-button.test.mjs --live && node save-pack.test.mjs --live",
     "test:screen-first": "node screen-first.mjs",
     "test:favicon": "node favicon.test.mjs",
     "test:publish": "node publish.test.mjs",
     "test:game": "node game.test.mjs",
+    "test:edges": "node edges.test.mjs",
     "test:indexing": "node indexing.test.mjs",
     "test:series-label": "node series-label.test.mjs"
   },

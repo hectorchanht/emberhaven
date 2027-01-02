@@ -4,70 +4,8 @@
 // whether everything in the scene can be touched; and a long play that must never break the camp's own sums.
 //
 //   node tests/game.test.mjs                  this repo's index.html
-//   node tests/game.test.mjs --file <html>    another build
-//
-// known() pins a bug this suite found that is still in the game: it prints BUG and does not fail the run.
-// Once the bug is fixed known() fails and asks to become a plain check().
-import { chromium } from "playwright";
-import { readFileSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const fi = process.argv.indexOf("--file"), FILE = fi > 0 ? resolve(process.argv[fi + 1]) : join(ROOT, "index.html");
-const HTML = readFileSync(FILE, "utf8");
-const URL_ = "http://emberhaven.test/";
-const LOCK_URL = "https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js";
-const LOCK_JS = await (await fetch(LOCK_URL, { cache: "no-store" })).text();
-const SAVE = "yinghuo-save-v1";
-
-let passed = 0, failed = 0, bugs = 0;
-const check = (name, ok, detail) => { ok ? passed++ : failed++; console.log(`  ${ok ? "ok  " : "FAIL"} ${name}${ok || detail === undefined ? "" : " — " + JSON.stringify(detail)}`); };
-const known = (name, ok, detail) => {
-  if (ok) { failed++; console.log(`  FAIL ${name} — this known bug is fixed: turn known() into check()`); }
-  else { bugs++; console.log(`  BUG  ${name} — ${JSON.stringify(detail)}`); }
-};
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
-
-const browser = await chromium.launch();
-
-// A camp of its own per case. save: raw text put in localStorage before the first boot.
-// libs: load the real glyph and settings libs. init: script run in the page before the game's own.
-async function camp({ save, storageBlocked, libs, lock = true, init, width = 390, height = 844 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  await page.route("**/*", (r) => {
-    const u = r.request().url();
-    if (u === URL_) return r.fulfill({ contentType: "text/html", body: HTML });
-    if (u === LOCK_URL && lock) return r.fulfill({ contentType: "text/javascript", body: LOCK_JS });
-    if (libs && u.startsWith("https://dawnstudio.app/lib/")) return r.continue();
-    return r.abort(); // the rules must hold without the glyph and settings libs
-  });
-  await page.addInitScript(({ save, storageBlocked, SAVE }) => {
-    window.__rnd = 0; Math.random = () => window.__rnd;
-    if (storageBlocked) Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
-    else if (save !== undefined && !sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem(SAVE, save); }
-  }, { save, storageBlocked, SAVE });
-  if (init) await page.addInitScript(init);
-  await page.clock.install({ time: new Date("2026-01-01T08:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-01-01T09:00:00Z"));
-  await page.goto(URL_, { waitUntil: "load" });
-  const g = {
-    page, errors,
-    run: (ms) => page.clock.runFor(ms),
-    S: () => page.evaluate(() => JSON.parse(JSON.stringify(EMBERHAVEN.state()))),
-    set: (patch) => page.evaluate((p) => { Object.assign(EMBERHAVEN.state(), p); renderAll(); }, patch),
-    tap: (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return "missing"; if (el.disabled) return "disabled"; el.click(); return "ok"; }, sel),
-    saved: () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), SAVE),
-    guest: (id, want) => g.set({ visitor: { id, want, served: false, x: 29, y: 65 }, tab: "visitor" }),
-    done: async (label) => { check(`${label}: no page errors`, errors.length === 0, errors); await ctx.close(); },
-  };
-  return g;
-}
-const EMPTY = { berry: 0, mush: 0, fish: 0, herb: 0, wood: 0, stone: 0, jade: 0 };
-const QUIET = { tut: 5, tutDone: true, visitor: null, nextVisitIn: 99999 };
+//   node tests/game.test.mjs --file <html>    another build (--webkit: Safari's engine)
+import { camp, check, eq, known, finish, kept, EMPTY, QUIET, KEY, OLD } from "./helpers/camp.mjs";
 
 console.log("\n[gather]");
 {
@@ -237,7 +175,7 @@ console.log("\n[save]");
   const KEYS = ["day", "phase", "phaseT", "sound", "tab", "bag", "dishes", "nodeCd", "placed", "hearts", "chatted", "today", "flags", "tut", "tutDone", "visitor", "nextVisitIn", "totalHearts", "log"];
   const pick = (s) => Object.fromEntries(KEYS.map((k) => [k, s[k]]));
   const g = await camp();
-  eq("a first visit starts on day 1 and is saved", [(await g.S()).day, (await g.saved()).v], [1, 1]);
+  eq("a first visit starts on day 1 and is saved", [(await g.S()).day, (await g.stored()).v, (await g.stored()).data.day], [1, 1, 1]);
   await g.tap('[data-lang="ja"]');
   await g.set({
     day: 12, phase: 2, phaseT: 30, sound: false, tab: "decor", bag: { berry: 7, mush: 6, fish: 5, herb: 4, wood: 3, stone: 2, jade: 9 }, dishes: { feast: 2 },
@@ -253,18 +191,21 @@ console.log("\n[save]");
   eq("and the language", after.lang, "ja");
   await g.done("save");
 
-  for (const [name, save] of [["not JSON", "{oops"], ["null", "null"], ["another version", '{"v":2,"day":50}']]) {
-    const c = await camp({ save });
+  for (const [name, save] of [["not JSON", { [KEY]: "{oops" }], ["null", { [KEY]: "null" }], ["an old one, not JSON", { [OLD]: "{oops" }], ["an old one of another version", { [OLD]: '{"v":2,"day":50}' }]]) {
+    const c = await camp({ seed: save });
     const s = await c.S();
     check(`save is ${name}: a fresh camp`, s.day === 1 && s.bag.berry === 2 && !s.tutDone, s);
     await c.done(`save is ${name}`);
   }
-  const c = await camp({ save: JSON.stringify({ v: 1, day: 4, phase: 9, phaseT: 9999, tab: "shop", bag: { berry: -5, wood: "x", jade: 3, gold: 9 }, dishes: { feast: 1, pizza: 4 }, hearts: { kappa: 99, oni: 4 }, placed: { lantern: "yes", chime: true }, visitor: { id: "dragon", want: "feast" }, today: { fiveId: "dragon" }, log: ["a", 7, "b", "c", "d", "e", "f"], tut: 77 }) });
+  const damaged = { day: 4, phase: 9, phaseT: 9999, tab: "shop", bag: { berry: -5, wood: "x", jade: 3, gold: 9 }, dishes: { feast: 1, pizza: 4 }, hearts: { kappa: 99, oni: 4 }, placed: { lantern: "yes", chime: true }, visitor: { id: "dragon", want: "feast" }, today: { fiveId: "dragon" }, log: ["a", 7, "b", "c", "d", "e", "f"], tut: 77 };
+  for (const [name, seed] of [["a damaged save", { [KEY]: kept(damaged) }], ["a damaged save of the old build", { [OLD]: JSON.stringify({ v: 1, ...damaged }) }]]) {
+  const c = await camp({ seed });
   const s = await c.S();
-  eq("a damaged save: good values kept", [s.day, s.bag.jade, s.dishes.feast, s.hearts.oni, s.placed.chime], [4, 3, 1, 4, true]);
-  eq("bad values replaced by the defaults", [s.phase, s.phaseT, s.tab, s.bag.berry, s.bag.wood, s.bag.gold ?? null, s.dishes.pizza ?? null, s.hearts.kappa, s.placed.lantern ?? null, s.visitor, s.today.fiveId, s.log, s.tut],
+  eq(`${name}: good values kept`, [s.day, s.bag.jade, s.dishes.feast, s.hearts.oni, s.placed.chime], [4, 3, 1, 4, true]);
+  eq(`${name}: bad values replaced by the defaults`, [s.phase, s.phaseT, s.tab, s.bag.berry, s.bag.wood, s.bag.gold ?? null, s.dishes.pizza ?? null, s.hearts.kappa, s.placed.lantern ?? null, s.visitor, s.today.fiveId, s.log, s.tut],
     [0, 0, "cook", 2, 2, null, null, 0, null, null, null, ["a", "b", "c", "d", "e"], 0]);
-  await c.done("damaged save");
+  await c.done(name);
+  }
 
   const b = await camp({ storageBlocked: true });
   await b.tap('[data-node="berry"]');
@@ -417,7 +358,7 @@ console.log("\n[shared libs down]");
   const open = await g.page.evaluate(() => ["[data-lang=en]", "#btn-sound", "#dawnRedeemInput"].map((s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return !!e.checkVisibility() && r.width > 2 && r.height > 2; }));
   eq("settings lib down: language, sound and code stay on the page", open, [true, true, true]);
   await g.done("settings lib down");
-  const l = await camp({ lock: false });
+  const l = await camp({ libs: ["dawn-save"] });
   await l.tap('[data-node="berry"]');
   eq("lock lib down: the camp still plays", (await l.S()).bag.berry, 4);
   const back = l.page.waitForEvent("load", { timeout: 5000 }).then(() => true, () => false);
@@ -448,7 +389,7 @@ for (const [width, height] of [[320, 640], [390, 844]]) {
 console.log("\n[saved at once]");
 {
   const g = await camp();
-  const same = () => g.page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)), S = EMBERHAVEN.state(); return Object.keys(d).filter((x) => x !== "v" && JSON.stringify(d[x]) !== JSON.stringify(S[x])); }, SAVE);
+  const same = () => g.page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)).data, S = EMBERHAVEN.state(); return Object.keys(d).filter((x) => JSON.stringify(d[x]) !== JSON.stringify(S[x])); }, KEY);
   const acts = {
     gather: () => g.tap('[data-node="berry"]'), cook: async () => { await g.set({ bag: { ...EMPTY, berry: 3 } }); await g.tap('[data-cook="berryplate"]'); await g.run(900); },
     build: async () => { await g.set({ bag: { ...EMPTY, wood: 3 } }); await g.tap('[data-craft="chime"]'); }, "change tab": () => g.tap("#tab-roster"), sound: () => g.tap("#btn-sound"),
@@ -498,7 +439,7 @@ console.log("\n[known bugs]");
   await g.guest("kappa", "berryplate");
   await g.tap("#btn-serve"); await g.tap("#btn-serve"); await g.run(1600);
   let s = await g.S();
-  known("one guest is served once (two quick taps, two dishes)", s.dishes.berryplate === 1 && s.hearts.kappa === 2 && s.bag.jade === 1, { dishesLeft: s.dishes.berryplate, hearts: s.hearts.kappa, jade: s.bag.jade });
+  check("one guest is served once (two quick taps, two dishes)", s.dishes.berryplate === 1 && s.hearts.kappa === 2 && s.bag.jade === 1, { dishesLeft: s.dishes.berryplate, hearts: s.hearts.kappa, jade: s.bag.jade });
   await g.done("double serve");
 
   g = await camp();
@@ -547,7 +488,7 @@ console.log("\n[known bugs]");
   g = await camp();
   await g.set({ ...QUIET, nextVisitIn: 2 }); await g.run(3000);
   const seen = await g.page.evaluate(() => ({ guest: !!EMBERHAVEN.state().visitor, shown: document.getElementById("hint").getAttribute("aria-label"), right: plain(hintNow().text) }));
-  known("the hint speaks of a guest as soon as they arrive", seen.guest && seen.shown === seen.right, seen);
+  check("the hint speaks of a guest as soon as they arrive", seen.guest && seen.shown === seen.right, seen);
   await g.done("hint on arrival");
 
   g = await camp();
@@ -561,6 +502,4 @@ console.log("\n[known bugs]");
   await g.done("guests in a finished camp");
 }
 
-await browser.close();
-console.log(`\n${passed} passed, ${failed} failed, ${bugs} known bug(s) still in the game`);
-process.exit(failed ? 1 : 0);
+await finish("game");
