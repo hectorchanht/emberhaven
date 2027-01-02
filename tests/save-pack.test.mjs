@@ -5,22 +5,17 @@
 //   (b) a camp is not the same after a reload, or a damaged save stops the game or resets it without a word;
 //   (c) the card shows before the lessons are over, gives something without the tester unlock, gives other numbers
 //       than it prints, comes back after a reload, or can be bought twice; the card does not fit 320px.
-import path from "node:path";
 import { chromium } from "playwright";
+import { check, failures, routes, url } from "./helpers/page.mjs";
 
-const opt = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
-const file = path.resolve(opt("--file") || new URL("../index.html", import.meta.url).pathname), url = process.argv.includes("--live") ? "https://emberhaven.dawnstudio.app/" : "http://emberhaven.test/";
 const KEY = "emberhaven.save", OLD = "yinghuo-save-v1";
 const old = { v: 1, day: 7, phase: 1, phaseT: 3, sound: false, tab: "decor", bag: { berry: 5, mush: 4, fish: 3, herb: 2, wood: 1, stone: 9, jade: 6 }, dishes: { berrytea: 2 }, nodeCd: {}, placed: { chime: true },
   hearts: { tengu: 3 }, chatted: {}, today: { dishes: 1 }, flags: { gathered: 8, cooked: 3, served: 2, crafted: 1, slept: 6 }, tut: 5, tutDone: true, visitor: null, nextVisitIn: 500, totalHearts: 3, log: ["x"] };
-let bad = 0;
-const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " — " + JSON.stringify(got)}`); if (!ok) bad++; };
 const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
 const browser = await chromium.launch();
 async function open(seed, init) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
-  await ctx.route(/cloudflareinsights|posthog|fonts\./, (r) => r.abort());
-  await ctx.route("http://emberhaven.test/**", (r) => new URL(r.request().url()).pathname === "/" ? r.fulfill({ path: file, contentType: "text/html" }) : r.fulfill({ status: 404 }));
+  await routes(ctx);
   await ctx.addInitScript((kv) => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in kv) localStorage.setItem(k, kv[k]); } }, seed);
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage(), errors = []; page.on("pageerror", (e) => errors.push(String(e)));
@@ -72,4 +67,4 @@ await Promise.all([
   })(),
 ]).catch((e) => check("suite ran", false, String(e.stack || e)));
 await browser.close();
-console.log(bad ? `save-pack FAIL (${bad})` : "save-pack ok"); process.exit(bad ? 1 : 0);
+console.log(failures() ? `save-pack FAIL (${failures()})` : "save-pack ok"); process.exit(failures() ? 1 : 0);

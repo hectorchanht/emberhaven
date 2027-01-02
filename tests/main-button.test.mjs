@@ -6,19 +6,14 @@
 //   (c) a guest who has eaten can be served twice by fast taps;
 //   (d) the button locks anything: the camp spots, tabs and the hint still work by hand while it asks for something else;
 //   (e) the heart colour is close to the danger red, or a short ingredient wears the heart colour.
-import path from "node:path";
 import { chromium } from "playwright";
+import { check, failures, routes, url } from "./helpers/page.mjs";
 
-const opt = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
-const file = path.resolve(opt("--file") || new URL("../index.html", import.meta.url).pathname), url = process.argv.includes("--live") ? "https://emberhaven.dawnstudio.app/" : "http://emberhaven.test/";
-let bad = 0;
-const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " — " + JSON.stringify(got)}`); if (!ok) bad++; };
 const browser = await chromium.launch();
 try {
   for (const [width, height] of [[320, 568], [390, 844]]) {
     const at = `${width}x${height}`, ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
-    await ctx.route(/cloudflareinsights|posthog|fonts\./, (r) => r.abort());
-    await ctx.route("http://emberhaven.test/**", (r) => new URL(r.request().url()).pathname === "/" ? r.fulfill({ path: file, contentType: "text/html" }) : r.fulfill({ status: 404 }));
+    await routes(ctx);
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(url); await page.waitForFunction(() => window.DawnGlyph && document.querySelector("[data-node]"));
@@ -53,8 +48,7 @@ try {
   }
   for (const colorScheme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme });
-    await ctx.route(/cloudflareinsights|posthog|fonts\./, (r) => r.abort());
-    await ctx.route("http://emberhaven.test/**", (r) => new URL(r.request().url()).pathname === "/" ? r.fulfill({ path: file, contentType: "text/html" }) : r.fulfill({ status: 404 }));
+    await routes(ctx);
     const page = await ctx.newPage(); await page.goto(url); await page.waitForSelector(".need.lack");
     const c = await page.evaluate(() => {
       const px = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -67,4 +61,4 @@ try {
     await ctx.close();
   }
 } finally { await browser.close(); }
-console.log(bad ? `${bad} FAILED` : "main-button ok"); process.exit(bad ? 1 : 0);
+console.log(failures() ? `${failures()} FAILED` : "main-button ok"); process.exit(failures() ? 1 : 0);
